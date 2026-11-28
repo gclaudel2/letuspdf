@@ -344,6 +344,23 @@ html.phone .mzoom .zl{flex:1;text-align:center;font-weight:600}
 html.phone .mzoom .btn{height:46px;min-width:56px}
 .savebox .row{display:flex;gap:8px;flex-wrap:wrap}.savebox .btn{flex:1;min-height:46px;justify-content:center}.savebox small{color:var(--muted);line-height:1.4}
 .ioshint{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);font-size:14px}
+#modal5,#modal6{position:fixed;inset:0;background:rgba(10,14,22,.55);z-index:50;display:grid;place-items:center;padding:16px;overflow:auto}
+#modal5[hidden],#modal6[hidden]{display:none!important}
+#modal5 .box,#modal6 .box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);max-height:100%;overflow:auto}
+#modal5 h2,#modal6 h2{margin:0;font-size:16px}
+html.phone #modal5,html.phone #modal6{top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100%)!important}
+.sgtabs,.sgrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sgCv,#sgTyped,#sgPrev{width:100%;height:auto;background:#fff;border:1px dashed var(--line);border-radius:8px;touch-action:none;display:block}
+#sgCv{cursor:crosshair}
+.sgc{width:26px;height:26px;border-radius:50%;padding:0;min-width:0}.sgc.on{outline:2px solid var(--accent,#0d7d74);outline-offset:2px}
+#sgSaved{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sgwrap{position:relative;display:inline-block}.sgsv{background:#fff;padding:4px;height:48px}.sgsv img{height:38px;width:auto;display:block}
+.sgdel{position:absolute;top:-8px;right:-8px;width:20px;height:20px;min-width:0;padding:0;border-radius:50%;font-size:14px;line-height:1}
+#stList{display:flex;flex-wrap:wrap;gap:8px}.stbtn{font-weight:700;border:2px solid;background:transparent}
+.fld{position:absolute;box-sizing:border-box;pointer-events:none;background:rgba(214,228,255,.93);border:1px solid #7a9be0;font-family:Helvetica,Arial,sans-serif;color:#000;padding:0 2px;margin:0;resize:none}
+.tool-sel .ll .fld{pointer-events:auto}
+.fld[type=checkbox],.fld[type=radio]{padding:0}
+.fld:focus{outline:2px solid #1d5fbf;background:#fff}
 .only-c{display:none!important}@media(pointer:coarse){.only-c{display:inline-flex!important}}
 .photorow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 0}
 .only-p{display:none}.phone .only-p{display:inline}.phone .only-d{display:none}
@@ -395,11 +412,13 @@ html.phone .mzoom .btn{height:46px;min-width:56px}
     <button class="btn" data-tool="edit" title="Modifier le texte existant (E)"><span data-i="edit"></span><span class="hide-m">Modifier</span></button>
     <button class="btn" data-tool="text" title="Ajouter du texte (T)"><span data-i="type"></span><span class="hide-m">Texte</span></button>
     <button class="btn" data-tool="image" title="Ajouter une image (I)"><span data-i="image"></span><span class="hide-m">Image</span></button>
-    <button class="btn" data-tool="hl" title="Surligner (H)"><span data-i="hl"></span><span class="hide-m">Surligner</span></button>
+    <button class="btn" data-tool="hl" title="Surligner, souligner ou barrer (H)"><span data-i="hl"></span><span class="hide-m">Surligner</span></button>
     <button class="btn" data-tool="rect" title="Rectangle ou masque (R)"><span data-i="rect"></span><span class="hide-m">Rectangle</span></button>
     <button class="btn" data-tool="pen" title="Stylo (P)"><span data-i="pen"></span><span class="hide-m">Stylo</span></button>
     <button class="btn" data-tool="link" title="Ajouter, modifier ou supprimer un lien hypertexte (L)"><span data-i="link"></span><span class="hide-m">Lien</span></button>
     <button class="btn" data-tool="note" title="Ajouter, modifier ou supprimer un commentaire (N)"><span data-i="note"></span><span class="hide-m">Note</span></button>
+    <button class="btn" id="bSign" title="Ajouter une signature"><span data-i="sign"></span><span class="hide-m">Signature</span></button>
+    <button class="btn" id="bStamp" title="Ajouter un tampon (Approuvé, Confidentiel…)"><span data-i="stamp"></span><span class="hide-m">Tampon</span></button>
     <button class="btn" data-tool="shot" title="Capture d'une zone du document (C)"><span data-i="shot"></span><span class="hide-m">Capture</span></button>
     <button class="btn" id="bFonts" title="Ajouter ou gérer des polices"><span data-i="font"></span><span class="hide-s hide-m">Polices</span></button>
     <button class="btn" id="bSpecial" title="Fonctions spéciales" aria-haspopup="menu"><span data-i="special"></span><span>Spécial</span><span data-i="chev"></span></button>
@@ -520,6 +539,25 @@ html.phone .mzoom .btn{height:46px;min-width:56px}
   <div style="display:flex;align-items:center;gap:6px"><input class="inp" id="saIn" style="flex:1;min-width:0"><span class="lbl">.pdf</span></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="saNo">Annuler</button><button class="btn primary" id="saOk">Enregistrer</button></div>
 </div></div>
+<div id="modal5" hidden><div class="box" style="width:min(480px,100%)">
+  <h2>Signature</h2>
+  <div class="sgtabs"><button class="btn on" data-sg="draw">Dessiner</button><button class="btn" data-sg="type">Taper</button><button class="btn" data-sg="img">Image</button></div>
+  <div id="sgDraw"><canvas id="sgCv" width="900" height="320" aria-label="Zone de signature"></canvas></div>
+  <div id="sgType" hidden><input class="inp" id="sgName" placeholder="Votre nom" autocomplete="off"><select class="inp" id="sgFont" aria-label="Style d'écriture"><option value="'Snell Roundhand','Segoe Script','Brush Script MT','Lucida Handwriting',cursive">Manuscrit</option><option value="'Zapfino','Segoe Print','Bradley Hand','Comic Sans MS',cursive">Cursif</option><option value="Georgia,'Times New Roman',serif">Classique</option></select><canvas id="sgTyped" width="900" height="260" aria-label="Aperçu"></canvas></div>
+  <div id="sgImg" hidden><button class="btn" id="sgPick">Choisir une image de signature…</button><canvas id="sgPrev" width="900" height="260" aria-label="Aperçu"></canvas></div>
+  <div class="sgrow"><span class="lbl">Encre</span><button class="btn icon sgc on" data-sc="#1b2a6b" style="background:#1b2a6b" aria-label="Bleu"></button><button class="btn icon sgc" data-sc="#111111" style="background:#111" aria-label="Noir"></button><button class="btn" id="sgClear">Effacer</button></div>
+  <label class="sw"><input type="checkbox" id="sgKeep" checked>Mémoriser sur cet appareil</label>
+  <div id="sgSaved" hidden></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="sgNo">Annuler</button><button class="btn primary" id="sgOk">Placer sur la page</button></div>
+</div></div>
+<div id="modal6" hidden><div class="box" style="width:min(480px,100%)">
+  <h2>Tampon</h2>
+  <div id="stList"></div>
+  <label class="sw"><input type="checkbox" id="stDate">Ajouter la date du jour</label>
+  <div class="sgrow"><input class="inp" id="stText" placeholder="Texte personnalisé" style="flex:1;min-width:0"><input type="color" id="stColor" value="#c62828" aria-label="Couleur"><button class="btn" id="stCustom">Ajouter</button></div>
+  <div style="display:flex;justify-content:flex-end"><button class="btn" id="stNo">Fermer</button></div>
+</div></div>
+<input type="file" id="fSig" accept="image/*" hidden>
 <div id="modal4" hidden><div class="box" style="width:min(460px,100%)">
   <h2>Polices</h2>
   <p style="margin:0;color:var(--muted)">Le PDF modifié ne peut incorporer que des polices dont le navigateur a le fichier. Ajoutez celles du document pour retrouver exactement le même rendu : les fichiers .ttf ou .otf se trouvent dans le dossier des polices de votre ordinateur. Sinon, la police standard la plus proche est utilisée.</p>
