@@ -297,7 +297,7 @@ html.phone #mhead .mhome svg{width:22px;height:22px;fill:none;stroke:currentColo
 #mhome[hidden]{display:none}
 #mhome h1{font:700 24px var(--font);margin:6px 0 4px}
 #mhome p{color:var(--muted);margin:0 0 18px;font-size:14px}
-#mhome .big{height:54px;font-size:17px;justify-content:center;width:100%}
+#mhome .big+.big{margin-top:10px}#mhome .big{height:54px;font-size:17px;justify-content:center;width:100%}
 #mhome h2{font:600 13px var(--font);text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:24px 0 8px}
 #mhome .doc{display:flex;align-items:center;gap:10px;padding:12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px}
 #mhome .doc.on{border-color:var(--accent)}
@@ -344,6 +344,8 @@ html.phone .mzoom .zl{flex:1;text-align:center;font-weight:600}
 html.phone .mzoom .btn{height:46px;min-width:56px}
 .savebox .row{display:flex;gap:8px;flex-wrap:wrap}.savebox .btn{flex:1;min-height:46px;justify-content:center}.savebox small{color:var(--muted);line-height:1.4}
 .ioshint{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);font-size:14px}
+.only-c{display:none!important}@media(pointer:coarse){.only-c{display:inline-flex!important}}
+.photorow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 0}
 .only-p{display:none}.phone .only-p{display:inline}.phone .only-d{display:none}
 .hver{margin-top:18px;font-size:11px;color:var(--muted);opacity:.55;text-align:center;letter-spacing:.3px}
 </style>
@@ -413,6 +415,7 @@ html.phone .mzoom .btn{height:46px;min-width:56px}
             <h1>Lire et modifier un PDF</h1>
             <p><span class="only-d">Glissez un fichier ici ou choisissez-le sur votre appareil. Rien n'est envoyé : tout reste dans votre navigateur.</span><span class="only-p">Ouvrez un PDF de votre appareil. Rien n'est envoyé.</span></p>
             <button class="btn primary" id="bOpen2"><span data-i="open"></span>Choisir un PDF</button>
+            <div class="photorow"><button class="btn" id="bPhoto2"><span data-i="image"></span>Choisir une photo (OCR)</button><button class="btn only-c" id="bCam2"><span data-i="shot"></span>Prendre une photo (OCR)</button></div>
             <ul><li>Modifier le texte existant d'un clic</li><li>Ajouter du texte, des images, des surlignages</li><li>Pivoter, déplacer, supprimer des pages</li></ul>
             <div class="hver" id="homeVer"></div>
           </div>
@@ -477,6 +480,7 @@ html.phone .mzoom .btn{height:46px;min-width:56px}
   <button class="btn" data-ab="close" aria-label="Fermer">Fermer</button>
 </div>
 <div id="openMenu" hidden role="menu">
+  <button class="mi" role="menuitem" data-om="photo"><span data-i="image"></span>Photo → texte (OCR)…</button>
   <button class="mi" role="menuitem" data-om="browse"><span data-i="open"></span>Parcourir…</button>
   <div class="mi-sep"></div>
   <div id="omRecent"></div>
@@ -527,6 +531,8 @@ html.phone .mzoom .btn{height:46px;min-width:56px}
 <input type="file" id="fPdf" multiple accept="application/pdf,.pdf" hidden>
 <input type="file" id="fMerge" accept="application/pdf,.pdf" hidden>
 <input type="file" id="fImg" accept="image/*" hidden>
+<input type="file" id="fPhoto" accept="image/*" multiple hidden>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fFav" accept="image/*" multiple hidden>
 <input type="file" id="fFont" accept=".ttf,.otf,font/ttf,font/otf" multiple hidden>
 
