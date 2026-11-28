@@ -53,6 +53,9 @@ const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 /* the leading "./" matters: when the real worker can't start (e.g. too many already running) pdf.js
    falls back to a "fake worker" that dynamic-imports this same path, and a dynamic import() rejects a
    bare "lib/..." specifier outright ("Failed to resolve module specifier") — only a real relative path works */
+/* decoders and font data that pdf.js loads on demand: JBIG2 (scanner/copier PDFs), JPEG 2000, colour profiles,
+   CJK character maps and the standard 14 fonts. Without them such PDFs render blank or with wrong glyphs. */
+const PDFOPTS=LOCAL?(()=>{const b=new URL('./lib/pdfjs/',location.href).href;return{wasmUrl:b+'wasm/',cMapUrl:b+'cmaps/',cMapPacked:true,standardFontDataUrl:b+'standard_fonts/',iccUrl:b+'iccs/'}})():{};
 pdfjsLib.GlobalWorkerOptions.workerSrc=LOCAL?'./lib/pdf.worker.min.mjs':PDFJS_BASE+'pdf.worker.min.js';
 
 const S={pdf:null,bytes:null,name:'document',pages:[],zoom:1,tool:'sel',annots:[],sel:null,hist:['[]'],hi:0,
@@ -233,7 +236,7 @@ async function loadBytes(bytes,name,keepPage,keepAnnots){
   busy(true,'Chargement…');
   try{
     S.enc=false;
-    const task=pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false});
+    const task=pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false,...PDFOPTS});
     task.onPassword=async(update,reason)=>{
       S.enc=true;busy(false);
       const pw=await askPw(reason===2);
@@ -255,7 +258,7 @@ async function loadBytes(bytes,name,keepPage,keepAnnots){
     }
     if(lifted){
       try{await pdf.destroy()}catch(e){}
-      pdf=await pdfjsLib.getDocument({data:lifted.bytes.slice(0),isEvalSupported:false}).promise;
+      pdf=await pdfjsLib.getDocument({data:lifted.bytes.slice(0),isEvalSupported:false,...PDFOPTS}).promise;
       bytes=lifted.bytes;
     }
     /* fully wait for the previous document's worker to shut down before switching to the new one —
@@ -783,7 +786,7 @@ function updateCur(){
   if(S.cur!==lo+1)setCur(lo+1);
 }
 function setZoom(z,noAnchor){
-  z=clamp(z,0.25,4);
+  z=clamp(z,0.05,4);
   let anchor=null;
   if(!noAnchor&&S.pages.length&&S.pages[S.cur-1]&&S.pages[S.cur-1].el){
     const pg=S.pages[S.cur-1];anchor={n:S.cur,f:(viewer.scrollTop-pg.el.offsetTop)/pg.el.offsetHeight};
@@ -795,11 +798,11 @@ function setZoom(z,noAnchor){
 function stepZoom(dir){
   const z=S.zoom;
   if(dir>0){const n=ZSTEPS.find(s=>s>z*1.02);setZoom(n||4)}
-  else{const n=[...ZSTEPS].reverse().find(s=>s<z/1.02);setZoom(n||0.25)}
+  else{const n=[...ZSTEPS].reverse().find(s=>s<z/1.02);setZoom(n||0.1)}
 }
 function fitWidthValue(pg,cap,ve){
   const gut=innerWidth<=700?18:36;
-  return clamp(((ve||viewer).clientWidth-gut)/pg.w,0.25,cap||4);
+  return clamp(((ve||viewer).clientWidth-gut)/pg.w,0.05,cap||4);
 }
 function fitWidth(){const pg=S.pages[S.cur-1]||S.pages[0];if(pg)setZoom(fitWidthValue(pg),true)}
 function fitPage(){
@@ -829,7 +832,7 @@ function updateCur2(){
   if(S.cur2!==lo+1)setCur2(lo+1);
 }
 function setZoom2(z,noAnchor){
-  z=clamp(z,0.25,4);
+  z=clamp(z,0.05,4);
   let anchor=null;
   if(!noAnchor&&S.pages.length&&S.pages[S.cur2-1]&&S.pages[S.cur2-1].el2){
     const pg=S.pages[S.cur2-1];anchor={n:S.cur2,f:(viewer2.scrollTop-pg.el2.offsetTop)/pg.el2.offsetHeight};
@@ -841,7 +844,7 @@ function setZoom2(z,noAnchor){
 function stepZoom2(dir){
   const z=S.zoom2;
   if(dir>0){const n=ZSTEPS.find(s=>s>z*1.02);setZoom2(n||4)}
-  else{const n=[...ZSTEPS].reverse().find(s=>s<z/1.02);setZoom2(n||0.25)}
+  else{const n=[...ZSTEPS].reverse().find(s=>s<z/1.02);setZoom2(n||0.1)}
 }
 function fitWidth2(){const pg=S.pages[S.cur2-1]||S.pages[0];if(pg)setZoom2(fitWidthValue(pg,4,viewer2),true)}
 function fitPage2(){
@@ -3550,7 +3553,7 @@ async function insertPagesFrom(srcBytes,at,verb){
     catch(e){console.error(e);toast('Ce fichier n\'est pas un PDF valide, ou il est protégé par mot de passe.',5000);return}
     let liftedSrc=null;
     try{
-      const tmp=await pdfjsLib.getDocument({data:srcBytes.slice(0),isEvalSupported:false}).promise;
+      const tmp=await pdfjsLib.getDocument({data:srcBytes.slice(0),isEvalSupported:false,...PDFOPTS}).promise;
       try{liftedSrc=await liftAnnots(tmp,srcBytes)}finally{try{await tmp.destroy()}catch(e){}}
       if(liftedSrc)src=await PDFDocument.load(liftedSrc.bytes.slice(0));
     }catch(e){console.error(e);liftedSrc=null}
@@ -3695,7 +3698,7 @@ if(PWA){
 
 /* ---------- phone layout: header, bottom tool bar and "Plus" sheet (installed web app, small touch screen) ---------- */
 if(PWA){
-  const APP_VER='v34';
+  const APP_VER='v35';
   const root=document.documentElement,mq=matchMedia('(pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px)');
   const setPhone=()=>root.classList.toggle('phone',mq.matches);
   setPhone();(mq.addEventListener?mq.addEventListener('change',setPhone):mq.addListener(setPhone));
