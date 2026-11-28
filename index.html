@@ -191,13 +191,13 @@ button,input,select{font:inherit;color:inherit}
 #imgMenu .mi:hover{background:var(--hover,rgba(127,127,127,.14))}
 #imgMenu .mi svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #imgMenu .imh{font-weight:600;padding:4px 10px 6px}
-#imgMenu .imh2{font:600 12px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
-#imgMenu .imsub{color:var(--muted);font-size:13px;padding:2px 10px 8px;line-height:1.4}
-#imgMenu .imfav{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:2px 6px 8px;max-height:46vh;overflow:auto}
-#imgMenu .fv{position:relative}
-#imgMenu .fb{display:block;width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px;cursor:pointer}
-#imgMenu .fb img{width:100%;height:100%;object-fit:contain;display:block}
-#imgMenu .fx{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:16px/1 sans-serif;cursor:pointer;padding:0}
+#imgMenu .imh2,#sgSaved .imh2{font:600 12px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
+#imgMenu .imsub,#sgSaved .imsub{color:var(--muted);font-size:13px;padding:2px 10px 8px;line-height:1.4}
+#imgMenu .imfav,#sgSaved .imfav{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:2px 6px 8px;max-height:46vh;overflow:auto}
+#imgMenu .fv,#sgSaved .fv{position:relative}
+#imgMenu .fb,#sgSaved .fb{display:block;width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px;cursor:pointer}
+#imgMenu .fb img,#sgSaved .fb img{width:100%;height:100%;object-fit:contain;display:block}
+#imgMenu .fx,#sgSaved .fx{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:16px/1 sans-serif;cursor:pointer;padding:0}
 html.phone #imgMenu{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;border-radius:16px 16px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));z-index:75;max-height:72vh;overflow:auto}
 html.phone #imgMenu .mi{padding:13px 12px}
 html.phone #imgMenu .imfav{grid-template-columns:repeat(4,1fr)}
@@ -353,7 +353,7 @@ html.phone #modal5,html.phone #modal6{top:var(--vvt,0px)!important;bottom:auto!i
 #sgCv,#sgTyped,#sgPrev{width:100%;height:auto;background:#fff;border:1px dashed var(--line);border-radius:8px;touch-action:none;display:block}
 #sgCv{cursor:crosshair}
 .sgc{width:26px;height:26px;border-radius:50%;padding:0;min-width:0}.sgc.on{outline:2px solid var(--accent,#0d7d74);outline-offset:2px}
-#sgSaved{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sgSaved{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#sgSaved .imfav{width:100%;box-sizing:border-box}
 .sgwrap{position:relative;display:inline-block}.sgsv{background:#fff;padding:4px;height:48px}.sgsv img{height:38px;width:auto;display:block}
 .sgdel{position:absolute;top:-8px;right:-8px;width:20px;height:20px;min-width:0;padding:0;border-radius:50%;font-size:14px;line-height:1}
 #stList{display:flex;flex-wrap:wrap;gap:8px}.stbtn{font-weight:700;border:2px solid;background:transparent}
@@ -411,14 +411,14 @@ html.phone #modal5,html.phone #modal6{top:var(--vvt,0px)!important;bottom:auto!i
     <button class="btn on" data-tool="sel" title="Sélection et lecture (V)"><span data-i="cursor"></span><span class="hide-m">Lecture</span></button>
     <button class="btn" data-tool="edit" title="Modifier le texte existant (E)"><span data-i="edit"></span><span class="hide-m">Modifier</span></button>
     <button class="btn" data-tool="text" title="Ajouter du texte (T)"><span data-i="type"></span><span class="hide-m">Texte</span></button>
+    <button class="btn" id="bSign" title="Ajouter une signature"><span data-i="sign"></span><span class="hide-m">Signature</span></button>
+    <button class="btn" id="bStamp" title="Ajouter un tampon (Approuvé, Confidentiel…)"><span data-i="stamp"></span><span class="hide-m">Tampon</span></button>
     <button class="btn" data-tool="image" title="Ajouter une image (I)"><span data-i="image"></span><span class="hide-m">Image</span></button>
     <button class="btn" data-tool="hl" title="Surligner, souligner ou barrer (H)"><span data-i="hl"></span><span class="hide-m">Surligner</span></button>
     <button class="btn" data-tool="rect" title="Rectangle ou masque (R)"><span data-i="rect"></span><span class="hide-m">Rectangle</span></button>
     <button class="btn" data-tool="pen" title="Stylo (P)"><span data-i="pen"></span><span class="hide-m">Stylo</span></button>
     <button class="btn" data-tool="link" title="Ajouter, modifier ou supprimer un lien hypertexte (L)"><span data-i="link"></span><span class="hide-m">Lien</span></button>
     <button class="btn" data-tool="note" title="Ajouter, modifier ou supprimer un commentaire (N)"><span data-i="note"></span><span class="hide-m">Note</span></button>
-    <button class="btn" id="bSign" title="Ajouter une signature"><span data-i="sign"></span><span class="hide-m">Signature</span></button>
-    <button class="btn" id="bStamp" title="Ajouter un tampon (Approuvé, Confidentiel…)"><span data-i="stamp"></span><span class="hide-m">Tampon</span></button>
     <button class="btn" data-tool="shot" title="Capture d'une zone du document (C)"><span data-i="shot"></span><span class="hide-m">Capture</span></button>
     <button class="btn" id="bFonts" title="Ajouter ou gérer des polices"><span data-i="font"></span><span class="hide-s hide-m">Polices</span></button>
     <button class="btn" id="bSpecial" title="Fonctions spéciales" aria-haspopup="menu"><span data-i="special"></span><span>Spécial</span><span data-i="chev"></span></button>
@@ -547,8 +547,8 @@ html.phone #modal5,html.phone #modal6{top:var(--vvt,0px)!important;bottom:auto!i
   <div id="sgType" hidden><input class="inp" id="sgName" placeholder="Votre nom" autocomplete="off"><select class="inp" id="sgFont" aria-label="Style d'écriture"><option value="'Snell Roundhand','Segoe Script','Brush Script MT','Lucida Handwriting',cursive">Manuscrit</option><option value="'Zapfino','Segoe Print','Bradley Hand','Comic Sans MS',cursive">Cursif</option><option value="Georgia,'Times New Roman',serif">Classique</option></select><canvas id="sgTyped" width="900" height="260" aria-label="Aperçu"></canvas></div>
   <div id="sgImg" hidden><button class="btn" id="sgPick">Choisir une image de signature…</button><canvas id="sgPrev" width="900" height="260" aria-label="Aperçu"></canvas></div>
   <div class="sgrow"><span class="lbl">Encre</span><button class="btn icon sgc on" data-sc="#1b2a6b" style="background:#1b2a6b" aria-label="Bleu"></button><button class="btn icon sgc" data-sc="#111111" style="background:#111" aria-label="Noir"></button><button class="btn" id="sgClear">Effacer</button></div>
-  <label class="sw"><input type="checkbox" id="sgKeep" checked>Mémoriser sur cet appareil</label>
-  <div id="sgSaved" hidden></div>
+  <label class="sw"><input type="checkbox" id="sgKeep" checked>Mémoriser dans les favoris</label>
+  <div id="sgSaved"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="sgNo">Annuler</button><button class="btn primary" id="sgOk">Placer sur la page</button></div>
 </div></div>
 <div id="modal6" hidden><div class="box" style="width:min(480px,100%)">
