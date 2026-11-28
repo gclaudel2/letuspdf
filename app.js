@@ -309,7 +309,7 @@ async function loadBytes(bytes,name,keepPage,keepAnnots){
     if(!keepPage){S.dirty=false}
     $('#empty').hidden=true;
     if(!keepPage)S.zoom=fitWidthValue(pages[0],1.5);
-    if(!keepPage){const z0=S.zoom;[250,700].forEach(ms=>setTimeout(()=>{if(S.pages===pages&&Math.abs(S.zoom-z0)<1e-6){const z=fitWidthValue(pages[0],1.5);if(Math.abs(z-z0)>0.01){setZoom(z,true);S.zoom=z;}}},ms));}
+    if(!keepPage){const z0=S.zoom;[250,700].forEach(ms=>setTimeout(()=>{if(S.pages===pages&&Math.abs(S.zoom-z0)<1e-6){const z=fitWidthValue(pages[0],1.5);if(Math.abs(z-z0)>0.01){setZoom(z,true,true);S.zoom=z;}}},ms));}
     S.cur=keepPage||1;
     buildPages();buildThumbs();renderAllAnnots();
     goto(keepPage||1);
@@ -818,8 +818,9 @@ function updateCur(){
   while(lo<hi){const m=(lo+hi+1)>>1;if(S.pages[m].el.offsetTop<=y)lo=m;else hi=m-1}
   if(S.cur!==lo+1)setCur(lo+1);
 }
-function setZoom(z,noAnchor){
-  z=clamp(z,0.05,4);
+const ZMIN=0.5; /* manual zoom-out stops at 50 % ; the 'fit' commands may go lower for very large pages */
+function setZoom(z,noAnchor,free){
+  z=clamp(z,free?0.05:ZMIN,4);
   let anchor=null;
   if(!noAnchor&&S.pages.length&&S.pages[S.cur-1]&&S.pages[S.cur-1].el){
     const pg=S.pages[S.cur-1];anchor={n:S.cur,f:(viewer.scrollTop-pg.el.offsetTop)/pg.el.offsetHeight};
@@ -837,10 +838,10 @@ function fitWidthValue(pg,cap,ve){
   const gut=innerWidth<=700?18:36;
   return clamp(((ve||viewer).clientWidth-gut)/pg.w,0.05,cap||4);
 }
-function fitWidth(){const pg=S.pages[S.cur-1]||S.pages[0];if(pg)setZoom(fitWidthValue(pg),true)}
+function fitWidth(){const pg=S.pages[S.cur-1]||S.pages[0];if(pg)setZoom(fitWidthValue(pg),true,true)}
 function fitPage(){
   const pg=S.pages[S.cur-1]||S.pages[0];if(!pg)return;
-  setZoom(Math.min(fitWidthValue(pg),(viewer.clientHeight-30)/pg.h));
+  setZoom(Math.min(fitWidthValue(pg),(viewer.clientHeight-30)/pg.h),false,true);
 }
 viewer.addEventListener('wheel',e=>{
   if(!(e.ctrlKey||e.metaKey)||!S.pages.length)return;
@@ -864,8 +865,8 @@ function updateCur2(){
   while(lo<hi){const m=(lo+hi+1)>>1;if(S.pages[m].el2&&S.pages[m].el2.offsetTop<=y)lo=m;else hi=m-1}
   if(S.cur2!==lo+1)setCur2(lo+1);
 }
-function setZoom2(z,noAnchor){
-  z=clamp(z,0.05,4);
+function setZoom2(z,noAnchor,free){
+  z=clamp(z,free?0.05:ZMIN,4);
   let anchor=null;
   if(!noAnchor&&S.pages.length&&S.pages[S.cur2-1]&&S.pages[S.cur2-1].el2){
     const pg=S.pages[S.cur2-1];anchor={n:S.cur2,f:(viewer2.scrollTop-pg.el2.offsetTop)/pg.el2.offsetHeight};
@@ -879,10 +880,10 @@ function stepZoom2(dir){
   if(dir>0){const n=ZSTEPS.find(s=>s>z*1.02);setZoom2(n||4)}
   else{const n=[...ZSTEPS].reverse().find(s=>s<z/1.02);setZoom2(n||0.1)}
 }
-function fitWidth2(){const pg=S.pages[S.cur2-1]||S.pages[0];if(pg)setZoom2(fitWidthValue(pg,4,viewer2),true)}
+function fitWidth2(){const pg=S.pages[S.cur2-1]||S.pages[0];if(pg)setZoom2(fitWidthValue(pg,4,viewer2),true,true)}
 function fitPage2(){
   const pg=S.pages[S.cur2-1]||S.pages[0];if(!pg)return;
-  setZoom2(Math.min(fitWidthValue(pg,4,viewer2),(viewer2.clientHeight-30)/pg.h));
+  setZoom2(Math.min(fitWidthValue(pg,4,viewer2),(viewer2.clientHeight-30)/pg.h),false,true);
 }
 viewer2.addEventListener('wheel',e=>{
   if(!(e.ctrlKey||e.metaKey)||!S.pages.length)return;
@@ -3948,7 +3949,7 @@ if(PWA){
 
 /* ---------- phone layout: header, bottom tool bar and "Plus" sheet (installed web app, small touch screen) ---------- */
 if(PWA){
-  const APP_VER='v39';
+  const APP_VER='v40';
   const root=document.documentElement,mq=matchMedia('(pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px)');
   const setPhone=()=>root.classList.toggle('phone',mq.matches);
   setPhone();(mq.addEventListener?mq.addEventListener('change',setPhone):mq.addListener(setPhone));
