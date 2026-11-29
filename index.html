@@ -173,10 +173,10 @@ button,input,select{font:inherit;color:inherit}
 .tab .x svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs .plus{flex:none;width:26px;height:26px;margin:0 0 1px 2px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0}
 .tabs .plus:hover{background:var(--accent-soft);color:var(--fg)}
-#spMenu,#openMenu{position:fixed;z-index:40;min-width:170px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:4px}
-#spMenu[hidden],#openMenu[hidden]{display:none!important}
-#spMenu .mi,#openMenu .mi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--fg);padding:8px 10px;border-radius:5px;cursor:pointer;font:inherit}
-#spMenu .mi:hover,#spMenu .mi:focus-visible,#openMenu .mi:hover,#openMenu .mi:focus-visible{background:var(--accent-soft);outline:none}
+#spMenu,#openMenu,#pgMenu{position:fixed;z-index:40;min-width:170px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:4px}
+#spMenu[hidden],#openMenu[hidden],#pgMenu[hidden]{display:none!important}
+#spMenu .mi,#openMenu .mi,#pgMenu .mi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--fg);padding:8px 10px;border-radius:5px;cursor:pointer;font:inherit}
+#spMenu .mi:hover,#spMenu .mi:focus-visible,#pgMenu .mi:hover,#pgMenu .mi:focus-visible,#openMenu .mi:hover,#openMenu .mi:focus-visible{background:var(--accent-soft);outline:none}
 #spMenu .mi.on{background:var(--accent-soft)}
 #spMenu .mi.on::after{content:'✓';margin-left:auto;color:var(--accent);font-weight:700}
 #openMenu{min-width:240px;max-width:320px}
@@ -395,14 +395,14 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
     <button class="btn icon" id="bZout" title="Zoom arrière (Ctrl+-)" data-i="minus"></button>
     <span class="lbl" id="zLbl" style="min-width:42px;text-align:center">100 %</span>
     <button class="btn icon" id="bZin" title="Zoom avant (Ctrl++)" data-i="plus"></button>
-    <button class="btn hide-s" id="bFitP">Page</button>
+    <button class="btn" id="bFitP" hidden>Page</button>
     <div class="sep"></div>
     <button class="btn icon" id="bSearch" title="Rechercher (Ctrl+F)" data-i="search"></button>
     <button class="btn icon mob-only" id="bRotL" title="Pivoter les pages sélectionnées à gauche" data-i="rotl"></button>
     <button class="btn icon mob-only" id="bRotR" title="Pivoter les pages sélectionnées à droite" data-i="rotr"></button>
     <button class="btn icon mob-only" id="bMvUp" title="Monter les pages sélectionnées" data-i="mvup"></button>
     <button class="btn icon mob-only" id="bMvDn" title="Descendre les pages sélectionnées" data-i="mvdn"></button>
-    <button class="btn icon" id="bBlank" title="Insérer une page vide après" data-i="blank"></button>
+    <button class="btn icon" id="bBlank" hidden title="Insérer une page vide après" data-i="blank"></button>
     <button class="btn" id="bMerge" title="Fusionner : choisir un autre PDF et ajouter toutes ses pages à la fin de celui-ci" disabled><span data-i="merge"></span><span class="hide-s hide-l">Fusionner</span></button>
     <button class="btn icon" id="bCopyPg" title="Copier les pages sélectionnées (Ctrl+C dans les miniatures), pour les coller dans un autre onglet" data-i="dup" disabled></button>
     <button class="btn icon" id="bPastePg" title="Coller les pages copiées après la page sélectionnée (Ctrl+V dans les miniatures)" data-i="paste" disabled></button>
@@ -485,6 +485,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
   </aside>
   </div>
 </div>
+<div id="pgMenu" hidden role="menu"><button class="mi" role="menuitem" data-pg="blank">Ajouter une page vide</button></div>
 <div id="spMenu" hidden role="menu">
   <button class="mi" role="menuitem" data-sp="cn" title="Remplace Invoice par CreditNote, supprime la date limite et passe les montants en négatif">Invoice → CN</button>
   <button class="mi" role="menuitem" data-sp="ocr" title="Rend un document scanné cherchable et modifiable en lisant le texte de l'image. Tout reste sur votre appareil.">Reconnaître le texte (OCR)</button>
