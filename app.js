@@ -2928,7 +2928,7 @@ async function sgPlace(){
   $('#bSign').onclick=openSign;
 })();
 
-const STAMPS=[['APPROUVÉ','#1a7f37'],['REFUSÉ','#c62828'],['CONFIDENTIEL','#c62828'],['BROUILLON','#5b6573'],['PAYÉ','#1a7f37'],['ORIGINAL','#1d5fbf'],['COPIE','#1d5fbf'],['À SIGNER','#d97706'],['URGENT','#c62828'],['POUR INFORMATION','#1d5fbf']];
+const STAMPS=[['APPROUVÉ','APPROVED','#1a7f37'],['REFUSÉ','REFUSED','#c62828'],['CONFIDENTIEL','CONFIDENTIAL','#c62828'],['BROUILLON','DRAFT','#5b6573'],['PAYÉ','PAID','#1a7f37'],['ORIGINAL','ORIGINAL','#1d5fbf'],['COPIE','COPY','#1d5fbf'],['À SIGNER','TO SIGN','#d97706'],['URGENT','URGENT','#c62828'],['POUR INFORMATION','FOR INFORMATION','#1d5fbf']];
 async function makeStamp(text,color,withDate){
   const c=document.createElement('canvas'),x=c.getContext('2d');
   const dateTxt=withDate?new Date().toLocaleDateString((window.__lang||'fr')==='fr'?'fr-FR':'en-GB'):'';
@@ -2948,7 +2948,9 @@ function openStamp(){
   const box=$('#stList');
   if(!box.dataset.b){
     box.dataset.b=1;
-    for(const [t,col] of STAMPS){
+    const en=(window.__lang||'fr')!=='fr';
+    for(const [tf,te,col] of STAMPS){
+      const t=en?te:tf;
       const b=document.createElement('button');b.type='button';b.className='btn stbtn';b.textContent=t;b.style.color=col;b.style.borderColor=col;
       b.onclick=async()=>{const f=await makeStamp(t,col,$('#stDate').checked);$('#modal6').hidden=true;addImageFile(f)};
       box.append(b);
@@ -4216,7 +4218,7 @@ if(PWA){
 
 /* ---------- phone layout: header, bottom tool bar and "Plus" sheet (installed web app, small touch screen) ---------- */
 if(PWA){
-  const APP_VER='v44';
+  const APP_VER='v45';
   const root=document.documentElement,mq=matchMedia('(pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px)');
   const setPhone=()=>root.classList.toggle('phone',mq.matches);
   setPhone();(mq.addEventListener?mq.addEventListener('change',setPhone):mq.addListener(setPhone));
