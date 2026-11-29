@@ -49,7 +49,7 @@ $$('[data-i]').forEach(e=>{e.innerHTML=ICONS[e.dataset.i]||''});
 const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const DESKTOP=!!window.__DESKTOP__;
 /* installable web app (phones/tablets): same bundled libraries as the desktop app, no local backend */
-const APP_VER='v48';
+const APP_VER='v49';
 const PWA=!!window.__PWA__;
 const NATFILES=!!window.__nativeFiles; /* macOS app: real Open / Save panels, recents and in-place save handled by Swift */
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.letuspdf); /* inside the iPhone app (WKWebView) */
@@ -845,16 +845,27 @@ function buildThumbs(){
   }
 }
 /* right-click on a thumbnail: our own small menu (no browser menu with "Reload") */
+let pgMenuAt=null; /* null: after the selected page(s); a number: after that page (-1: at the very start) */
 function closePgMenu(){$('#pgMenu').hidden=true}
 function thMenu(e,pg){
-  e.preventDefault();e.stopPropagation();
+  e.preventDefault();e.stopPropagation();pgMenuAt=null;
   const i=S.pages.indexOf(pg);
   if(!S.thSel.has(i)){S.thSel=new Set([i]);paintThumbSel();syncUi()}
   const m=$('#pgMenu');m.hidden=false;
   m.style.left=Math.max(8,Math.min(e.clientX,innerWidth-m.offsetWidth-8))+'px';
   m.style.top=Math.max(8,Math.min(e.clientY,innerHeight-m.offsetHeight-8))+'px';
 }
-$('#pgMenu').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;closePgMenu();if(b.dataset.pg==='blank')pageOp('blank')});
+$('#pgMenu').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;closePgMenu();if(b.dataset.pg==='blank')pageOp('blank',pgMenuAt===null?undefined:[pgMenuAt])});
+/* right-click between two thumbnails: the new page goes right there */
+$('#thumbs').addEventListener('contextmenu',e=>{
+  if(e.target.closest('.th')||!S.pages.length)return;
+  e.preventDefault();
+  let at=-1;S.pages.forEach((p,i)=>{if(p.th&&p.th.getBoundingClientRect().top<e.clientY)at=i});
+  pgMenuAt=at;
+  const m=$('#pgMenu');m.hidden=false;
+  m.style.left=Math.max(8,Math.min(e.clientX,innerWidth-m.offsetWidth-8))+'px';
+  m.style.top=Math.max(8,Math.min(e.clientY,innerHeight-m.offsetHeight-8))+'px';
+});
 document.addEventListener('pointerdown',e=>{if(!$('#pgMenu').hidden&&!e.target.closest('#pgMenu'))closePgMenu()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePgMenu()});
 /* no browser context menu anywhere (it only offered "Reload"), except in text fields */
@@ -4080,7 +4091,7 @@ async function pageOp(kind,idxs,gap){
     }else if(kind==='blank'){
       const at=sel[sel.length-1];
       const doc=await PDFDocument.load(S.bytes.slice(0));
-      const p=doc.getPage(at),sz=p.getSize();
+      const p=doc.getPage(Math.max(0,at)),sz=p.getSize();
       const np=doc.insertPage(at+1,[sz.width,sz.height]);np.setRotation(p.getRotation());
       const saved=await doc.save();
       const ann=S.annots.map(a=>a.n>at+1?{...a,n:a.n+1}:a);
