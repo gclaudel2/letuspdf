@@ -30,6 +30,7 @@ const ICONS={
  font:ic('<path d="M4 18 9 6l5 12M5.8 14h6.4M16 18l2.6-6 2.4 6M16.8 16.5h3.6"/>'),
  gear:ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
  theme:ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
+ print:ic('<path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v7H7z"/>'),
  special:ic('<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/>'),
  chev:ic('<path d="m6 9 6 6 6-6"/>'),
  dup:ic('<rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
@@ -48,8 +49,9 @@ $$('[data-i]').forEach(e=>{e.innerHTML=ICONS[e.dataset.i]||''});
 const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const DESKTOP=!!window.__DESKTOP__;
 /* installable web app (phones/tablets): same bundled libraries as the desktop app, no local backend */
-const APP_VER='v46';
+const APP_VER='v47';
 const PWA=!!window.__PWA__;
+const NATFILES=!!window.__nativeFiles; /* macOS app: real Open / Save panels, recents and in-place save handled by Swift */
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.letuspdf); /* inside the iPhone app (WKWebView) */
 const LOCAL=DESKTOP||PWA;
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
@@ -131,6 +133,12 @@ async function openFile(file,handle,noStash){
   }catch(e){console.error(e);toast('Impossible d\'ouvrir ce fichier.')}
 }
 
+/* macOS: tell the native panel which kind of file an <input type=file> wants (PDF only for PDF inputs) */
+if(NATFILES)document.addEventListener('click',e=>{
+  const t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file')return;
+  const a=(t.getAttribute('accept')||'').toLowerCase();
+  window.webkit.messageHandlers.letuspdf.postMessage({type:'filter',kind:/pdf/.test(a)?'pdf':/image/.test(a)?'image':''});
+},true);
 /* ---------- recent files ---------- */
 /* a FileSystemFileHandle is structured-cloneable, so it can be stored directly in IndexedDB -
    that's what lets the desktop app reopen a recent file with one click, no re-picker needed.
@@ -150,7 +158,20 @@ function openRecentDB(){
   });
   return _recentDb;
 }
+/* macOS app: files go through the native panels; Swift answers a request with window.__nativeResult */
+const _nres={};
+function nativeCall(type,payload,blob){
+  return new Promise(async(res)=>{
+    const id=uid();_nres[id]=res;
+    let b64;
+    if(blob)b64=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=ko;fr.readAsDataURL(blob)});
+    window.webkit.messageHandlers.letuspdf.postMessage(Object.assign({type,id,b64},payload));
+  });
+}
+window.__nativeResult=(id,ok,path,msg)=>{const r=_nres[id];delete _nres[id];if(r)r({ok,path,msg})};
+window.__nativeMsg=(m)=>toast(m,4500);
 async function getRecent(){
+  if(NATFILES)return (window.__nativeRecent||[]).map(e=>({name:e.name,path:e.path}));
   if(DESKTOP){
     /* the desktop app keeps its own recent.json next to the executable (see /api/recent) - that
        survives closing and reopening the app, unlike IndexedDB, which is scoped to this browser
@@ -191,6 +212,7 @@ async function pushRecent(entry){
    recent.json and for a dialog-free "Enregistrer" later. Browser: the File System Access picker when
    the page is allowed to use it here, else the classic <input type=file>. */
 async function pickAndOpen(){
+  if(NATFILES){window.webkit.messageHandlers.letuspdf.postMessage({type:'open'});return}
   if(DESKTOP){
     try{
       const j=await (await fetch('/api/pickopen',{cache:'no-store'})).json();
@@ -215,6 +237,7 @@ async function pickAndOpen(){
 }
 async function openRecentEntry(entry){
   if(!entry)return;
+  if(NATFILES){window.webkit.messageHandlers.letuspdf.postMessage({type:'openpath',path:entry.path});return}
   if(DESKTOP){
     if(!entry.token){toast('Fichier introuvable : il a peut-être été déplacé ou supprimé.',4500);return}
     try{
@@ -2340,9 +2363,8 @@ $('#spMenu').addEventListener('click',e=>{
   if(b.dataset.sp==='cn')specialCN();
   else if(b.dataset.sp==='split')toggleSplit(!S.split);
   else if(b.dataset.sp==='email')emailActive();
-  else if(b.dataset.sp==='allpages')startAllPages();
+  else if(b.dataset.sp==='extimg')extractImages();
   else if(b.dataset.sp==='ocr')runOcr();
-  else if(b.dataset.sp==='print')printPdf();
 });
 document.addEventListener('pointerdown',e=>{if(!$('#spMenu').hidden&&!e.target.closest('#spMenu,#bSpecial'))closeSpecial()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#spMenu').hidden)closeSpecial()});
@@ -2665,7 +2687,7 @@ function startAllPages(){
 /* ---------- ui state ---------- */
 function syncUi(){
   const has=!!S.pdf,n=S.pages.length;
-  $('#bSave').disabled=!has;$('#bSaveAs').disabled=!has;
+  $('#bSave').disabled=!has;$('#bPrint').disabled=!has;$('#bSaveAs').disabled=!has;
   $('#bUndo').disabled=S.hi<=0;$('#bRedo').disabled=S.hi>=S.hist.length-1;
   for(const id of ['bPrev','bNext','bZin','bZout','bFitP','bSearch','bRotL','bRotR','bBlank','bThumbs','bMerge','bCopyPg','bSign','bStamp'])$('#'+id).disabled=!has;
   $('#bPastePg').disabled=!has||!pageClip;
@@ -2735,11 +2757,27 @@ function askName(def){
     i.onkeydown=e=>{if(e.key==='Enter')done(cleanName(i.value));else if(e.key==='Escape')done(null)};
   });
 }
+async function saveAsNative(bytes,suggested){
+  const cur=(typeof S.fileToken==='string'&&S.fileToken.startsWith('native:'))?S.fileToken.slice(7):'';
+  const r=await nativeCall('saveas',{name:suggested,dir:cur},new Blob([bytes],{type:'application/pdf'}));
+  if(r.msg==='cancel')return;
+  if(!r.ok){toast(r.msg||'L\'enregistrement a échoué.',5000);return}
+  S.fileToken='native:'+r.path;S.fileHandle=null;S.dirty=false;
+  S.saveName=r.path.split('/').pop().replace(/\.pdf$/i,'');renderTabs();toast('Fichier enregistré.');
+}
 async function saveAs(){
   if(!S.pdf)return;
   commitEdit();
   if(S.enc){toast('Ce PDF est protégé par un mot de passe : il peut être lu, mais pas enregistré après modification.',5000);return}
   const suggested=(S.saveName||(S.name.replace(/[\\/:*?"<>|]+/g,'-').replace(/-modifie$/,'')+'-modifie'))+'.pdf';
+  if(NATFILES){
+    busy(true,'Préparation du fichier…');
+    let bytes;
+    try{bytes=await buildPdf()}
+    catch(e){busy(false);console.error(e);toast('Impossible de générer le PDF : '+(e&&e.message||'erreur inconnue'),5000);return}
+    busy(false);
+    return saveAsNative(bytes,suggested);
+  }
   /* try a real, standard "Save As" dialog (choose the folder, like "Ouvrir") when the browser allows it here */
   if(window.showSaveFilePicker){
     let bytes;
@@ -3090,6 +3128,7 @@ $('#setAbout').onclick=()=>{closeSet();showAbout()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#setMenu').hidden)closeSet()});
 $('#fImg').onchange=e=>{const fs=[...e.target.files];e.target.value='';fs.forEach(f=>addImageFile(f))};
 $('#bSave').onclick=()=>savePdf();
+$('#bPrint').onclick=()=>{if(!S.pdf){toast('Ouvrez d\'abord un PDF.');return}printPdf()};
 $('#bSaveAs').onclick=()=>saveAs();
 $('#bUndo').onclick=()=>{commitEdit();undo()};
 $('#bRedo').onclick=()=>{commitEdit();redo()};
@@ -3566,6 +3605,7 @@ let DL=null;
    export formats below), instead of always assuming PDF. */
 const SAVE_TYPES={
   png:['Image PNG','image/png'],
+  zip:['Archive ZIP','application/zip'],
   pdf:['Document PDF','application/pdf'],
 };
 const desktopDL={async save({filename,data}){
@@ -3773,6 +3813,14 @@ async function savePdf(name){
      opened from or last saved to - no dialog, no new name asked. "Enregistrer sous" is what picks one.
      Desktop app, most direct route: the backend already knows this file's real path (opened via the
      native dialog, a recent entry, "Ouvrir avec…" or a double-click) and writes straight to it. */
+  if(!name&&NATFILES){
+    if(typeof S.fileToken==='string'&&S.fileToken.startsWith('native:')){
+      const r=await nativeCall('savepath',{path:S.fileToken.slice(7)},blob);
+      if(r.ok){S.dirty=false;renderTabs();toast('Fichier enregistré.');return}
+      toast(r.msg||'L\'enregistrement a échoué.',5000);return;
+    }
+    return saveAsNative(bytes,base+'.pdf'); /* never saved yet: ask where, like "Enregistrer sous" */
+  }
   if(!name&&DESKTOP&&S.fileToken){
     try{
       const r=await fetch('/api/savepath?token='+encodeURIComponent(S.fileToken),{method:'POST',headers:{'X-LetUs':'1'},body:blob});
@@ -3812,6 +3860,127 @@ async function savePdf(name){
   }catch(e){
     if(e&&e.code==='declined')return;
     if(e&&e.code==='rate_limited'){toast('Une demande d\'enregistrement est déjà ouverte.');return}
+    console.error(e);toast('L\'enregistrement a échoué.');
+  }
+}
+
+
+/* ---------- "Extraire les images" (Spécial) : every image of the PDF into one zip ---------- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+/* minimal "stored" zip: images are already compressed, so no deflate is needed */
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nm);
+    off+=30+nm.length+sz;
+  }
+  let cl=0;for(const c of cen)cl+=c.length;
+  const eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);eo.setUint32(12,cl,true);eo.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(eo.buffer)],{type:'application/zip'});
+}
+async function inflateBytes(u8){
+  const ds=new DecompressionStream('deflate');
+  const w=ds.writable.getWriter();w.write(u8);w.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+function pngUnpredict(raw,w,comps,bpc,colors){
+  /* PNG predictors (Flate /Predictor >= 10): one filter byte per row */
+  const bpp=Math.max(1,Math.ceil(comps*bpc/8)),rb=Math.ceil(w*comps*bpc/8),rows=Math.floor(raw.length/(rb+1));
+  const out=new Uint8Array(rows*rb);
+  for(let y=0;y<rows;y++){
+    const ft=raw[y*(rb+1)],si=y*(rb+1)+1,di=y*rb;
+    for(let x=0;x<rb;x++){
+      const v=raw[si+x],a=x>=bpp?out[di+x-bpp]:0,b=y?out[di-rb+x]:0,c=(x>=bpp&&y)?out[di-rb+x-bpp]:0;
+      let r;
+      if(ft===0)r=v;else if(ft===1)r=v+a;else if(ft===2)r=v+b;else if(ft===3)r=v+((a+b)>>1);
+      else{const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);r=v+((pa<=pb&&pa<=pc)?a:(pb<=pc?b:c))}
+      out[di+x]=r&255;
+    }
+  }
+  return out;
+}
+async function extractImages(){
+  if(!S.pdf)return;
+  commitEdit();
+  busy(true,'Recherche des images…');
+  let files=[],skipped=0,idx=0;
+  try{
+    const bytes=await buildPdf();
+    const {PDFDocument,PDFName,PDFRawStream,PDFRef,PDFArray,PDFNumber,PDFBool,PDFDict}=PDFLib;
+    const doc=await PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false});
+    const ctx=doc.context;
+    const N=n=>PDFName.of(n);
+    const nameOf=o=>o&&o.toString?o.toString().replace(/^\//,''):'';
+    const num=o=>{o=o&&ctx.lookup(o);return o instanceof PDFNumber?o.asNumber():(o&&o.numberValue!==undefined?o.numberValue:undefined)};
+    const masks=new Set();
+    const all=[];
+    for(const [ref,obj] of ctx.enumerateIndirectObjects()){
+      if(!(obj instanceof PDFRawStream))continue;
+      const d=obj.dict;
+      if(nameOf(d.get(N('Subtype')))!=='Image')continue;
+      all.push([ref,obj]);
+      for(const k of ['SMask','Mask']){const m=d.get(N(k));if(m instanceof PDFRef)masks.add(m.toString())}
+    }
+    const cv=document.createElement('canvas');
+    for(const [ref,obj] of all){
+      if(masks.has(ref.toString()))continue; /* transparency masks are not pictures */
+      const d=obj.dict;
+      const im=d.lookup(N('ImageMask'));if(im instanceof PDFBool&&im.asBoolean())continue;
+      const w=num(d.get(N('Width'))),h=num(d.get(N('Height')));
+      if(!w||!h||w<8||h<8)continue;
+      let f=d.lookup(N('Filter')),fl=[];
+      if(f instanceof PDFArray)fl=f.asArray().map(x=>nameOf(ctx.lookup(x)));else if(f)fl=[nameOf(f)];
+      const nn=String(++idx).padStart(3,'0');
+      if(fl.length===1&&fl[0]==='DCTDecode'){files.push({name:'image-'+nn+'.jpg',data:obj.getContents()});continue}
+      if(fl.length===1&&fl[0]==='JPXDecode'){files.push({name:'image-'+nn+'.jp2',data:obj.getContents()});continue}
+      /* raw (Flate) pixels -> PNG, for the common 8-bit gray / RGB cases */
+      let cs=d.lookup(N('ColorSpace')),comps=0;
+      if(cs instanceof PDFArray){
+        const a0=nameOf(cs.lookup(0));
+        if(a0==='ICCBased'){const st=cs.lookup(1);comps=st&&st.dict?num(st.dict.get(N('N'))):0}
+        else if(a0==='CalRGB')comps=3;else if(a0==='CalGray')comps=1;
+      }else{const c=nameOf(cs);comps=c==='DeviceRGB'?3:c==='DeviceGray'?1:0}
+      const bpc=num(d.get(N('BitsPerComponent')))||8;
+      if(fl.length!==1||fl[0]!=='FlateDecode'||(comps!==1&&comps!==3)||bpc!==8){idx--;skipped++;continue}
+      let raw=await inflateBytes(obj.getContents());
+      const dp=d.lookup(N('DecodeParms'));
+      let pred=0;
+      if(dp instanceof PDFDict)pred=num(dp.get(N('Predictor')))||0;
+      else if(dp instanceof PDFArray&&dp.size()===1){const p0=dp.lookup(0);if(p0 instanceof PDFDict)pred=num(p0.get(N('Predictor')))||0}
+      if(pred>=10)raw=pngUnpredict(raw,w,comps,8);
+      if(raw.length<w*h*comps){idx--;skipped++;continue}
+      cv.width=w;cv.height=h;const cx=cv.getContext('2d'),id=cx.createImageData(w,h);
+      for(let i=0,j=0,n=w*h;i<n;i++,j+=4){
+        if(comps===3){id.data[j]=raw[i*3];id.data[j+1]=raw[i*3+1];id.data[j+2]=raw[i*3+2]}
+        else{id.data[j]=id.data[j+1]=id.data[j+2]=raw[i]}
+        id.data[j+3]=255;
+      }
+      cx.putImageData(id,0,0);
+      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      files.push({name:'image-'+nn+'.png',data:new Uint8Array(await blob.arrayBuffer())});
+    }
+  }catch(e){busy(false);console.error(e);toast('Impossible d\'extraire les images : '+(e&&e.message||'erreur inconnue'),5000);return}
+  busy(false);
+  if(!files.length){toast(skipped?'Aucune image exploitable : '+skipped+' image'+(skipped>1?'s':'')+' dans un format non pris en charge.':'Ce document ne contient aucune image.',5000);return}
+  const zip=makeZip(files);
+  const base=(S.saveName||S.name.replace(/[\\/:*?"<>|]+/g,'-').replace(/-modifie$/,''))+'-images.zip';
+  if(!DL){toast('L\'enregistrement n\'est pas disponible dans cette vue.');return}
+  try{
+    await DL.save({filename:base,data:zip});
+    toast(files.length+' image'+(files.length>1?'s':'')+' extraite'+(files.length>1?'s':'')+' dans « '+base+' »'+(skipped?' ('+skipped+' non prise'+(skipped>1?'s':'')+' en charge)':'')+'.',5000);
+  }catch(e){
+    if(e&&e.code==='declined')return;
     console.error(e);toast('L\'enregistrement a échoué.');
   }
 }
@@ -4238,7 +4407,7 @@ if(PWA){
     for(const h of (p&&p.files)||[]){try{await tryOpen(await h.getFile(),h)}catch(e){console.error(e)}}
   });
   /* iPhone app: PDF handed over by iOS ("Ouvrir avec", Fichiers, Mail…) */
-  window.__nativeOpen=async(name,b64)=>{try{const b=await (await fetch('data:application/pdf;base64,'+b64)).blob();await tryOpen(new File([b],name||'document.pdf',{type:'application/pdf'}))}catch(e){console.error(e);toast('Impossible d\u2019ouvrir ce fichier.')}};
+  window.__nativeOpen=async(name,b64,path)=>{try{const b=await (await fetch('data:application/pdf;base64,'+b64)).blob();await tryOpen(new File([b],name||'document.pdf',{type:'application/pdf'}),path?'native:'+path:undefined)}catch(e){console.error(e);toast('Impossible d\u2019ouvrir ce fichier.')}};
   /* iPhone / iPad: no install prompt exists, so show how once */
   try{
     const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -4318,9 +4487,9 @@ if(PWA){
   $$('#mbar [data-mt]').forEach(b=>b.onclick=()=>click('[data-tool="'+b.dataset.mt+'"]'));
   /* sheet content: [icon, label, selector of the existing control, keep the sheet open] */
   const TABS={
-    'Outils':[['search','Rechercher','#bSearch'],['undo','Annuler','#bUndo',1],['redo','Rétablir','#bRedo',1],['pen','Stylo','[data-tool="pen"]'],['hl','Surligner / souligner / barrer','[data-tool="hl"]'],['sign','Signature','#bSign'],['stamp','Tampon','#bStamp'],['rect','Rectangle','[data-tool="rect"]'],['link','Lien','[data-tool="link"]'],['note','Note','[data-tool="note"]'],['dup','Image sur chaque page','[data-sp="allpages"]'],['shot','Capture','[data-tool="shot"]'],['font','Polices','#bFonts']],
+    'Outils':[['search','Rechercher','#bSearch'],['undo','Annuler','#bUndo',1],['redo','Rétablir','#bRedo',1],['pen','Stylo','[data-tool="pen"]'],['hl','Surligner / souligner / barrer','[data-tool="hl"]'],['sign','Signature','#bSign'],['stamp','Tampon','#bStamp'],['rect','Rectangle','[data-tool="rect"]'],['link','Lien','[data-tool="link"]'],['note','Note','[data-tool="note"]'],['shot','Capture','[data-tool="shot"]'],['font','Polices','#bFonts']],
     'Pages':[['blank','Page vide','#bBlank'],['rotl','Pivoter à gauche','#bRotL',1],['rotr','Pivoter à droite','#bRotR',1],['mvup','Monter','#bMvUp',1],['mvdn','Descendre','#bMvDn',1],['dup','Copier','#bCopyPg',1],['paste','Coller','#bPastePg'],['trash','Supprimer','#bDelPg'],['sidebar','Miniatures','#bThumbs']],
-    'Fichier':[['open','Ouvrir un PDF','#bOpen2'],['image','Photo → texte (OCR)','#bPhoto2'],['shot','Prendre une photo (OCR)','#bCam2'],['merge','Fusionner','#bMerge'],['saveas','Enregistrer sous','#bSaveAs'],['special','Imprimer','[data-sp="print"]'],['special','Partager / envoyer','[data-sp="email"]'],['special','Invoice → CN','[data-sp="cn"]'],['special','Reconnaître le texte (OCR)','[data-sp="ocr"]']],
+    'Fichier':[['open','Ouvrir un PDF','#bOpen2'],['image','Photo → texte (OCR)','#bPhoto2'],['shot','Prendre une photo (OCR)','#bCam2'],['merge','Fusionner','#bMerge'],['saveas','Enregistrer sous','#bSaveAs'],['print','Imprimer','#bPrint'],['special','Envoyer par email','[data-sp="email"]'],['special','Extraire les images (zip)','[data-sp="extimg"]'],['special','Invoice → CN','[data-sp="cn"]'],['special','Reconnaître le texte (OCR)','[data-sp="ocr"]']],
     'Affichage':[]
   };
   let tab='Outils',sheetOpen=false;
@@ -4423,7 +4592,7 @@ if(PWA){
   const LANG=pref==='fr'||pref==='en'?pref:(sys.indexOf('fr')===0?'fr':'en');
   document.documentElement.lang=LANG;
   const DICT={"Accueil": "Home", "Affiche le document deux fois, côte à côte, avec navigation et recherche indépendantes": "Shows the document twice, side by side, with independent navigation and search", "Ajouter du texte (T)": "Add text (T)", "Ajouter du texte, des images, des surlignages": "Add text, images, highlights", "Ajouter ou gérer des polices": "Add or manage fonts", "Ajouter une image (I)": "Add an image (I)", "Ajouter, modifier ou supprimer un commentaire (N)": "Add, edit or delete a comment (N)", "Ajouter, modifier ou supprimer un lien hypertexte (L)": "Add, edit or delete a hyperlink (L)", "Aller à la page": "Go to page", "Annuler": "Undo", "Annuler (Ctrl+Z)": "Undo (Ctrl+Z)", "Automatique": "Automatic", "Capture": "Capture", "Capture d'une zone du document (C)": "Capture an area of the document (C)", "Capture sélectionnée": "Capture selected", "Chargement…": "Loading…", "Choisir un PDF": "Choose a PDF", "Clair": "Light", "Coller les pages copiées après la page sélectionnée (Ctrl+V dans les miniatures)": "Paste the copied pages after the selected page (Ctrl+V in the thumbnails)", "Copier": "Copy", "Copier les pages sélectionnées (Ctrl+C dans les miniatures), pour les coller dans un autre onglet": "Copy the selected pages (Ctrl+C in the thumbnails) to paste them into another tab", "Descendre les pages sélectionnées": "Move the selected pages down", "Document": "Document", "Document protégé": "Protected document", "Documents ouverts": "Open documents", "Email": "Email", "Enregistrer": "Save", "Enregistrer (Ctrl+S)": "Save (Ctrl+S)", "Enregistrer sous": "Save as", "Enregistrer sous… (Ctrl+Maj+S)": "Save as… (Ctrl+Shift+S)", "Expression régulière": "Regular expression", "Expression régulière (équivalent des caractères génériques de Word)": "Regular expression (like Word's wildcards)", "Fermer": "Close", "Fermer (Échap)": "Close (Esc)", "Fermer ce document fera perdre les modifications en cours.": "Closing this document will discard your unsaved changes.", "Fermer sans enregistrer": "Close without saving", "Fonctions spéciales": "Special functions", "Fusionner": "Merge", "Fusionner : choisir un autre PDF et ajouter toutes ses pages à la fin de celui-ci": "Merge: pick another PDF and add all its pages at the end of this one", "Ouvrez un PDF de votre appareil. Rien n'est envoyé.": "Open a PDF from your device. Nothing is uploaded.", "Glissez un fichier ici ou choisissez-le sur votre appareil. Rien n'est envoyé : tout reste dans votre navigateur.": "Drop a file here or choose one on your device. Nothing is uploaded: everything stays on your device.", "Ignorer les accents (é = e)": "Ignore accents (é = e)", "Image": "Image", "Importer des fichiers…": "Import files…", "Insérer une page vide après": "Insert a blank page after", "Invoice → CN": "Invoice → CN", "Le PDF modifié ne peut incorporer que des polices dont le navigateur a le fichier. Ajoutez celles du document pour retrouver exactement le même rendu : les fichiers .ttf ou .otf se trouvent dans le dossier des polices de votre ordinateur. Sinon, la police standard la plus proche est utilisée.": "The edited PDF can only embed fonts whose file is available. Add the document's fonts to get exactly the same look: the .ttf or .otf files are in your computer's font folder. Otherwise the closest standard font is used.", "Le remplacement recouvre le texte d'origine et insère le nouveau (comme « Modifier le texte »). Un résultat réparti sur plusieurs lignes ne peut pas être remplacé.": "Replacing covers the original text and inserts the new one (like “Edit text”). A result spread over several lines cannot be replaced.", "Lecture": "Read", "Lien": "Link", "Lire et modifier un PDF": "Read and edit a PDF", "Menu": "Menu", "Miniatures": "Thumbnails", "Modifications non enregistrées": "Unsaved changes", "Modifier": "Edit", "Modifier le texte existant (E)": "Edit existing text (E)", "Modifier le texte existant d'un clic": "Edit existing text with a click", "Monter les pages sélectionnées": "Move the selected pages up", "Mot": "Word", "Mot de passe": "Password", "Mot entier": "Whole word", "Nom du fichier": "File name", "Note": "Note", "Options du texte": "Text options", "Outils": "Tools", "Ouvre le client e-mail avec le PDF actif en pièce jointe": "Opens your email app with the current PDF attached", "Ouvrir": "Open", "Page": "Page", "Page précédente": "Previous page", "Page suivante": "Next page", "Pages du document": "Document pages", "Parcourir…": "Browse…", "Pivoter les pages sélectionnées à droite": "Rotate the selected pages right", "Pivoter les pages sélectionnées à gauche": "Rotate the selected pages left", "Pivoter, déplacer, supprimer des pages": "Rotate, move, delete pages", "Plus": "More", "Polices": "Fonts", "Rechercher": "Search", "Rechercher (Ctrl+F)": "Search (Ctrl+F)", "Rechercher (deuxième vue)": "Search (second view)", "Rechercher (vue 2)": "Search (view 2)", "Rechercher dans le document": "Search the document", "Rechercher et remplacer": "Find and replace", "Rectangle": "Rectangle", "Rectangle ou masque (R)": "Rectangle or mask (R)", "Remplace Invoice par CreditNote, supprime la date limite et passe les montants en négatif": "Replaces Invoice with CreditNote, removes the due date and turns the amounts negative", "Remplacer": "Replace", "Remplacer par": "Replace with", "Respecter la casse": "Match case", "Rester ici": "Stay here", "Résultat précédent (Maj+Entrée)": "Previous result (Shift+Enter)", "Résultat suivant (Entrée)": "Next result (Enter)", "Résultats": "Results", "Résultats (vue 2)": "Results (view 2)", "Rétablir (Ctrl+Y)": "Redo (Ctrl+Y)", "Saisissez le mot de passe pour ouvrir ce PDF.": "Enter the password to open this PDF.", "Sombre": "Dark", "Spécial": "Special", "Stylo": "Pen", "Stylo (P)": "Pen (P)", "Supprimer les pages sélectionnées": "Delete the selected pages", "Surligner": "Highlight", "Surligner (H)": "Highlight (H)", "Sélection et lecture (V)": "Select and read (V)", "Texte": "Text", "Thème": "Theme", "Réglages": "Settings", "Thème de l'interface": "Interface theme", "Tout remplacer": "Replace all", "Télécharger": "Download", "Utiliser les polices de l'ordinateur": "Use the computer's fonts", "Zoom arrière (Ctrl+-)": "Zoom out (Ctrl+-)", "Zoom avant (Ctrl++)": "Zoom in (Ctrl++)", "▸ Remplacer": "▸ Replace", "Fichier": "File", "Affichage": "View", "Pages": "Pages", "Page vide": "Blank page", "Pivoter à gauche": "Rotate left", "Pivoter à droite": "Rotate right", "Monter": "Move up", "Descendre": "Move down", "Coller": "Paste", "Supprimer": "Delete", "Ouvrir un PDF": "Open a PDF", "Partager / envoyer": "Share / send", "Enregistrer dans Fichiers": "Save to Files", "Rétablir": "Redo", "Ajuster à la page": "Fit to page", "Zoom arrière": "Zoom out", "Zoom avant": "Zoom in", "Choisir l'emplacement…": "Choose location…", "Ouvrir avec": "Open with", "Ouvrir avec…": "Open with…", "Application…": "Application…", "Auteur": "Author", "Utilisateur": "User", "Commentaire vide": "Empty comment", "Lien sans adresse": "Link without address", "Copier la page": "Copy page", "Copie…": "Copying…", "Capture…": "Capturing…", "Fusion…": "Merging…", "Remplacement…": "Replacing…", "Insertion de l'image…": "Inserting image…", "Préparation du fichier…": "Preparing file…", "Préparation de l'e-mail…": "Preparing email…", "Conversion en note de crédit…": "Converting to credit note…", "Lecture des polices…": "Reading fonts…", "Lecture des polices de l'ordinateur…": "Reading the computer's fonts…", "Aucun fichier récent": "No recent files", "Aucun résultat": "No results", "Aucun résultat.": "No results.", "Mot de passe incorrect": "Incorrect password", "Ouverture annulée.": "Opening cancelled.", "Zone trop petite.": "Area too small.", "Fichier enregistré.": "File saved.", "Image copiée dans le presse-papiers.": "Image copied to the clipboard.", "Rétablir l'original": "Restore original", "Supprimer ce commentaire": "Delete this comment", "Aller à la page liée": "Go to linked page", "Écrivez votre commentaire…": "Write your comment…", "Touchez un texte du document pour le modifier.": "Tap text in the document to edit it.", "Touchez la page à l'endroit où ajouter du texte.": "Tap the page where you want to add text.", "Touchez longuement un mot puis glissez pour surligner.": "Long-press a word, then drag to highlight.", "Faites glisser sur la page pour dessiner un rectangle.": "Drag on the page to draw a rectangle.", "Dessinez à main levée sur la page.": "Draw freehand on the page.", "Faites glisser sur la page pour capturer une zone en image.": "Drag on the page to capture an area as an image.", "Faites glisser sur la page pour créer un lien. Cliquez sur un lien existant pour le modifier ou le supprimer.": "Drag on the page to create a link. Tap an existing link to edit or delete it.", "Cliquez sur la page à l'endroit où ajouter un commentaire. Cliquez sur un commentaire existant pour le modifier ou le supprimer.": "Tap the page where you want to add a comment. Tap an existing comment to edit or delete it.", "Cliquez sur la page pour placer un commentaire.": "Tap the page to place a comment.", "Faites glisser sur la page pour créer un lien.": "Drag on the page to create a link.", "Impossible d'ouvrir ce fichier.": "Unable to open this file.", "Impossible d'ouvrir le sélecteur de fichier.": "Unable to open the file picker.", "Fichier introuvable : il a peut-être été déplacé ou supprimé.": "File not found: it may have been moved or deleted.", "Impossible de rouvrir ce fichier.": "Unable to reopen this file.", "Utilisez « Parcourir… » pour rouvrir ce fichier.": "Use “Browse…” to reopen this file.", "Autorisation refusée pour ce fichier.": "Permission denied for this file.", "Impossible de rouvrir ce fichier : il a peut-être été déplacé ou supprimé.": "Unable to reopen this file: it may have been moved or deleted.", "Impossible d'ouvrir ce fichier : est-il bien un PDF valide ?": "Unable to open this file: is it a valid PDF?", "Reconnaître le texte (OCR)": "Recognize text (OCR)", "Moteur OCR": "OCR engine", "Intégré (Tesseract)": "Built-in (Tesseract)", "Rend un document scanné cherchable et modifiable en lisant le texte de l'image. Tout reste sur votre appareil.": "Makes a scanned document searchable and editable by reading the text in the image. Everything stays on your device.", "Reconnaissance du texte…": "Recognizing text…", "Chargement du moteur OCR…": "Loading the OCR engine…", "Analyse…": "Analyzing…", "Ce document contient déjà du texte : rien à reconnaître.": "This document already contains text: nothing to recognize.", "Reconnaissance terminée : le texte est maintenant sélectionnable, cherchable et modifiable.": "Done: the text can now be selected, searched and edited.", "Aucun texte n'a pu être reconnu dans ce document.": "No text could be recognized in this document.", "La reconnaissance du texte a échoué.": "Text recognition failed.", "La reconnaissance du texte n'est pas disponible dans cette version.": "Text recognition isn't available in this version.", "Ce PDF est endommagé ou incomplet : seules les pages lisibles ont été récupérées.": "This PDF is damaged or incomplete: only the readable pages were recovered.", "Ouvrez un document avant d'activer la vue partagée.": "Open a document before turning on the split view.", "Vue partagée activée : chaque vue défile, zoome et recherche indépendamment.": "Split view on: each view scrolls, zooms and searches independently.", "Ce lien ne pointe vers rien de reconnu.": "This link doesn't point to anything recognised.", "Impossible de suivre ce lien.": "Unable to follow this link.", "Ce résultat ne peut pas être remplacé automatiquement (texte sur plusieurs lignes ou pivoté).": "This result can't be replaced automatically (multi-line or rotated text).", "La capture a échoué.": "The capture failed.", "Ce texte est pivoté : sa modification n'est pas prise en charge.": "This text is rotated: editing it is not supported.", "Impossible de charger le module de polices (connexion nécessaire).": "Unable to load the font module (connection needed).", "Aucune police valide trouvée (formats acceptés : .ttf et .otf).": "No valid font found (accepted formats: .ttf and .otf).", "Cette fonction n'est pas disponible dans ce navigateur.": "This feature isn't available in this browser.", "Import déjà en cours, merci de patienter…": "Import already in progress, please wait…", "Accès aux polices refusé ou indisponible dans cette vue. Importez plutôt les fichiers de police.": "Font access denied or unavailable here. Import the font files instead.", "Ce PDF est protégé par un mot de passe : il ne peut pas être modifié.": "This PDF is password-protected: it can't be edited.", "Ce PDF est protégé par un mot de passe : il peut être lu, mais pas enregistré après modification.": "This PDF is password-protected: it can be read, but not saved after editing.", "Ce PDF est protégé par un mot de passe : il peut être lu, mais pas réenregistré pour l'envoyer.": "This PDF is password-protected: it can be read, but not saved again to send it.", "Ce PDF est chiffré : ses liens et commentaires existants peuvent être suivis mais pas modifiés.": "This PDF is encrypted: its existing links and comments can be followed but not edited.", "Les PDF protégés par mot de passe ne peuvent pas être modifiés.": "Password-protected PDFs can't be edited.", "Les PDF protégés par mot de passe ne peuvent pas être copiés.": "Password-protected PDFs can't be copied.", "Les liens ou commentaires existants de ce PDF ne peuvent pas être modifiés (structure du fichier non lisible).": "The existing links or comments in this PDF can't be edited (unreadable file structure).", "La conversion a échoué": "The conversion failed", "Rien à convertir : aucun texte « Invoice » ni montant reconnu dans ce document.": "Nothing to convert: no “Invoice” text or amount found in this document.", "Ouvrez d'abord un PDF.": "Open a PDF first.", "Ce fichier n'est pas une image.": "This file isn't an image.", "Impossible d'insérer cette image.": "Unable to insert this image.", "Ce fichier n'est pas un PDF.": "This file isn't a PDF.", "La copie a échoué : votre navigateur ne le permet peut-être pas ici.": "Copy failed: your browser may not allow it here.", "Le téléchargement a échoué.": "The download failed.", "Impossible d'ouvrir ce lien.": "Unable to open this link.", "Ce lien n'a pas encore d'adresse.": "This link has no address yet.", "Une police ajoutée n'a pas pu être incorporée : la police standard la plus proche a été utilisée.": "An added font couldn't be embedded: the closest standard font was used.", "L'enregistrement n'est pas disponible dans cette vue.": "Saving isn't available in this view.", "Une demande d'enregistrement est déjà ouverte.": "A save request is already open.", "L'enregistrement a échoué.": "Saving failed.", "L'envoi par e-mail n'est pas disponible dans cette vue.": "Sending by email isn't available in this view.", "L'envoi par e-mail a échoué.": "Sending by email failed.", "Impossible de supprimer toutes les pages.": "Can't delete all the pages.", "Cette opération a échoué.": "This operation failed.", "Ce fichier n'est pas un PDF valide, ou il est protégé par mot de passe.": "This file isn't a valid PDF, or it is password-protected.", "Ce PDF ne contient aucune page.": "This PDF has no pages.", "La copie a échoué.": "Copy failed.", "Aucune page copiée : utilisez d'abord « Copier » sur une page.": "No pages copied: use “Copy” on a page first.", "Ouvrez un PDF pour le lire et le modifier. Rien n'est envoyé : tout reste sur votre appareil.": "Open a PDF to read and edit it. Nothing is uploaded: everything stays on your device.", "Retour au document": "Back to document", "Fermer ce document": "Close this document", "Fermer l'onglet": "Close tab", "Le sélecteur de fichiers de l'iPhone s'ouvre : choisissez le dossier (iCloud Drive, Sur mon iPhone, OneDrive…).": "The iPhone file picker opens: choose a folder (iCloud Drive, On My iPhone, OneDrive…).", "« Choisir l'emplacement » ouvre le menu du téléphone : choisissez Enregistrer dans Fichiers (iPhone) ou votre application de stockage (Android).": "“Choose location” opens the phone menu: choose Save to Files (iPhone) or your storage app (Android).", "Ajuster": "Fit", "Adresse web": "Web address", "Page du document": "Document page", "Tester": "Test", "Dupliquer": "Duplicate", "Gras": "Bold", "Italique": "Italic", "Police": "Font", "Polices intégrées (incorporées au PDF)": "Built-in fonts (embedded in the PDF)", "Chargement de la police…": "Loading font…", "Police intégrée indisponible.": "Built-in font unavailable.", "Taille": "Size", "Couleur": "Color", "Épaisseur": "Thickness", "Contour": "Outline", "Remplissage": "Fill", "Type de lien": "Link type", "Adresse du lien": "Link address", "Couleur de remplissage": "Fill color", "Couleur du contour": "Outline color", "Couleur du stylo": "Pen color", "Couleur du surlignage": "Highlight color", "Couleur du texte": "Text color", "Numéro de page": "Page number", "Épaisseur du contour": "Outline thickness", "Épaisseur du trait": "Stroke thickness", "Supprimer (Suppr)": "Delete (Del)", "Tester le lien": "Test link", "https://exemple.com ou adresse e-mail": "https://example.com or email address", "Aa": "Aa", "Langue": "Language", "Choisir la langue": "Choose language", "Écriture directe impossible, nouvelle tentative via le dialogue du système.": "Direct writing isn't possible, trying again through the system dialog.", "Pour installer : touchez": "To install: tap", "Partager": "Share", "puis": "then", "Sur l'écran d'accueil": "Add to Home Screen", "Aucune police ajoutée. Les polices standard (Helvetica, Times, Courier) sont toujours disponibles.": "No fonts added. The standard fonts (Helvetica, Times, Courier) are always available.", "Les polices ajoutées sont conservées sur cet appareil (hors connexion aussi).": "Added fonts are kept on this device (offline too).", "À propos, confidentialité et licences": "About, privacy and licenses", "Politique de confidentialité": "Privacy policy", "Aide et contact": "Help and contact", "Licences / Open-source licenses": "Open-source licenses", "Lire et modifier un PDF. Rien n'est envoyé : tout reste sur votre appareil.": "Read and edit a PDF. Nothing is uploaded: everything stays on your device.", "Rien n'est envoyé : tout reste sur votre appareil.": "Nothing is uploaded: everything stays on your device.", "Partager…": "Share…", "Enregistrer le fichier": "Save file", "Licences": "Licenses", "Licences des composants open source": "Open-source component licenses", "À propos": "About", "Confidentialité": "Privacy"};
-  const FRAG=[["). Si cela persiste après avoir ouvert plusieurs documents, fermez quelques onglets ou redémarrez l'application.", "). If this persists after opening several documents, close a few tabs or restart the app."], ["Choisir une image, la placer sur la page active, puis la copier au même endroit sur toutes les pages", "Choose an image, place it on the current page, then copy it to the same spot on every page"], [" autres résultats : affinez la recherche pour les lister. Les boutons ↑ ↓ les parcourent tous.", " more results: refine the search to list them. The ↑ ↓ buttons step through all of them."], ["Ce PDF est protégé par un mot de passe : il peut être lu, mais pas imprimé après modification.", "This PDF is password-protected: it can be read but not printed after changes."], ["Aucun favori. Ajoutez par exemple votre signature pour la placer en un geste.", "No favorites yet. Add your signature, for example, to place it in one tap."], ["Choisissez l'image. Placez-la sur cette page, puis appliquez-la aux autres.", "Choose the image. Place it on this page, then apply it to the others."], ["L'impression n'est pas disponible ici. Enregistrez le PDF puis imprimez-le.", "Printing isn't available here. Save the PDF and print it from there."], ["(ATTENTION : non conservée(s) au redémarrage, voir message ci-dessus)", "(WARNING: not kept after restart, see message above)"], [" ne sera pas retrouvée au redémarrage (serveur local inaccessible : ", " won't be found after restart (local server unreachable: "], ["Aucun favori. Mémorisez votre signature pour la placer en un geste.", "No favorites. Save your signature to place it in one tap."], [" ne sera pas retrouvée au redémarrage (enregistrement refusé : ", " won't be found after restart (saving refused: "], [" autres résultats : affinez la recherche pour les lister.", " more results: refine the search to list them."], ["Copier cette image au même endroit sur toutes les pages", "Copy this image to the same spot on every page"], [". Ouvrez l'autre document puis cliquez sur « Coller ».", ". Open the other document, then tap “Paste”."], ["Vous avez atteint 40 favoris : retirez-en un d'abord.", "You have reached 40 favorites: remove one first."], ["Impossible d'enregistrer ce favori sur cet appareil.", "Couldn't save this favorite on this device."], ["Placez l'image, puis appliquez-la aux autres pages.", "Place the image, then apply it to the other pages."], ["Rien à ajouter : l'image est déjà sur ces pages.", "Nothing to add: the image is already on those pages."], ["Ajoutez une police complète pour les conserver.", "Add a complete font to keep them."], [" pages ajoutées. Annulation possible (Ctrl+Z).", " pages. You can undo (Ctrl+Z)."], [" page ajoutée. Annulation possible (Ctrl+Z).", " page. You can undo (Ctrl+Z)."], ["Ajouter un tampon (Approuvé, Confidentiel…)", "Add a stamp (Approved, Confidential…)"], [" ne sera pas conservée sur cet appareil (", " won't be kept on this device ("], ["Impossible d'ouvrir le client e-mail : ", "Unable to open the email app: "], [" (texte sur plusieurs lignes ou pivoté)", " (multi-line or rotated text)"], ["Cette image est déjà dans vos favoris.", "This image is already in your favorites."], ["Impossible de préparer l'impression.", "Could not prepare printing."], ["Surligner, souligner ou barrer (H)", "Highlight, underline or strike through (H)"], ["Fonction « Invoice → CN » activée.", "“Invoice → CN” feature enabled."], ["Fonction « Invoice → CN » masquée.", "“Invoice → CN” feature hidden."], ["Dessinez d'abord votre signature.", "Draw your signature first."], ["Impossible d'ouvrir ce fichier (", "Unable to open this file ("], ["Cette image n'a pas pu être lue.", "This image could not be read."], ["Impossible de générer le PDF : ", "Unable to generate the PDF: "], ["non conservée(s) au redémarrage", "not kept after restart"], ["Ajouter cette image aux favoris", "Add this image to favorites"], ["Retirer cette image des favoris", "Remove this image from favorites"], ["Impossible de lire cette image.", "Couldn't read this image."], ["Choisir une image de signature…", "Choose a signature image…"], ["Ajouter une image aux favoris…", "Add an image to favorites…"], ["Surligner / souligner / barrer", "Highlight / underline / strike through"], ["lecture du contenu impossible", "content can't be read"], ["Choisissez d'abord une image.", "Choose an image first."], ["Imprimer le document (Ctrl+P)", "Print the document (Ctrl+P)"], [" de l'ordinateur disponibles", " from the computer available"], ["Préparation de l'impression…", "Preparing to print…"], [" de l'ordinateur disponible", " from the computer available"], ["conservée(s) au redémarrage", "kept after restart"], ["Mémoriser sur cet appareil", "Remember on this device"], ["Mémoriser dans les favoris", "Save to favorites"], ["La conversion a échoué : ", "The conversion failed: "], ["conservées au redémarrage", "kept after restart"], ["Tapez le texte du tampon.", "Type the stamp text."], ["Supprimer cette signature", "Delete this signature"], ["conservée au redémarrage", "kept after restart"], ["Préparation de la photo…", "Preparing the photo…"], ["Tapez d'abord votre nom.", "Type your name first."], ["Utiliser cette signature", "Use this signature"], ["Toutes sauf la première", "All except the first"], ["Choisir une photo (OCR)", "Choose a photo (OCR)"], ["Prendre une photo (OCR)", "Take a photo (OCR)"], ["Ajouter la date du jour", "Add today's date"], ["La signature est vide.", "The signature is empty."], ["Image sur chaque page", "Image on every page"], ["Ajouter une signature", "Add a signature"], ["À propos · Let Us PDF", "About · Let Us PDF"], ["Enregistrées dans : ", "Saved in: "], ["Ajoutée aux favoris.", "Added to favorites."], ["Retirée des favoris.", "Removed from favorites."], ["Photo → texte (OCR)…", "Photo → text (OCR)…"], ["Police d'origine : ", "Original font: "], ["Retirer des favoris", "Remove from favorites"], ["Photo → texte (OCR)", "Photo → text (OCR)"], ["Choisir une image…", "Choose an image…"], ["Placer cette image", "Place this image"], ["Ajout aux favoris…", "Adding to favorites…"], ["Image ajoutée sur ", "Image added to "], ["Placer sur la page", "Place on page"], ["Texte personnalisé", "Custom text"], ["Zone de signature", "Signature area"], ["Aller à la page ", "Go to page "], [" ligne supprimée", " line removed"], ["Toutes les pages", "All pages"], ["Pages concernées", "Pages concerned"], ["POUR INFORMATION", "FOR INFORMATION"], ["erreur inconnue", "unknown error"], ["Invoice → CN : ", "Invoice → CN: "], ["Introuvable : ", "Not found: "], ["Remplacée par ", "Replaced by "], ["« CreditNote »", "“CreditNote”"], ["Pages impaires", "Odd pages"], [" ne sera pas", " won't be"], ["Pages paires", "Even pages"], ["Enregistrées", "Saved"], ["CONFIDENTIEL", "CONFIDENTIAL"], [" en négatif", " made negative"], ["Appliquer", "Apply"], ["Signature", "Signature"], ["Souligner", "Underline"], ["Votre nom", "Your name"], ["Manuscrit", "Handwriting"], ["Classique", "Classic"], ["BROUILLON", "DRAFT"], ["Imprimer…", "Print…"], ["« Date »", "“Date”"], ["Dessiner", "Draw"], ["APPROUVÉ", "APPROVED"], ["À SIGNER", "TO SIGN"], ["Imprimer", "Print"], [" copiée", " copied"], ["Favoris", "Favorites"], ["Effacer", "Clear"], ["Ajouter", "Add"], ["Images", "Images"], ["Tampon", "Stamp"], ["Barrer", "Strike through"], ["Cursif", "Cursive"], ["Aperçu", "Preview"], ["REFUSÉ", "REFUSED"], ["Page ", "Page "], ["Style", "Style"], ["Taper", "Type"], ["Encre", "Ink"], ["COPIE", "COPY"], ["PAYÉ", "PAID"]];
+  const FRAG=[["). Si cela persiste après avoir ouvert plusieurs documents, fermez quelques onglets ou redémarrez l'application.", "). If this persists after opening several documents, close a few tabs or restart the app."], ["Choisir une image, la placer sur la page active, puis la copier au même endroit sur toutes les pages", "Choose an image, place it on the current page, then copy it to the same spot on every page"], [" autres résultats : affinez la recherche pour les lister. Les boutons ↑ ↓ les parcourent tous.", " more results: refine the search to list them. The ↑ ↓ buttons step through all of them."], ["Ce PDF est protégé par un mot de passe : il peut être lu, mais pas imprimé après modification.", "This PDF is password-protected: it can be read but not printed after changes."], ["Aucun favori. Ajoutez par exemple votre signature pour la placer en un geste.", "No favorites yet. Add your signature, for example, to place it in one tap."], ["Choisissez l'image. Placez-la sur cette page, puis appliquez-la aux autres.", "Choose the image. Place it on this page, then apply it to the others."], ["L'impression n'est pas disponible ici. Enregistrez le PDF puis imprimez-le.", "Printing isn't available here. Save the PDF and print it from there."], ["(ATTENTION : non conservée(s) au redémarrage, voir message ci-dessus)", "(WARNING: not kept after restart, see message above)"], [" ne sera pas retrouvée au redémarrage (serveur local inaccessible : ", " won't be found after restart (local server unreachable: "], ["Aucun favori. Mémorisez votre signature pour la placer en un geste.", "No favorites. Save your signature to place it in one tap."], ["Extrait toutes les images du PDF et les range dans un fichier zip", "Extracts every image in the PDF into a zip file"], [" ne sera pas retrouvée au redémarrage (enregistrement refusé : ", " won't be found after restart (saving refused: "], [" autres résultats : affinez la recherche pour les lister.", " more results: refine the search to list them."], ["Copier cette image au même endroit sur toutes les pages", "Copy this image to the same spot on every page"], [". Ouvrez l'autre document puis cliquez sur « Coller ».", ". Open the other document, then tap “Paste”."], ["Vous avez atteint 40 favoris : retirez-en un d'abord.", "You have reached 40 favorites: remove one first."], ["Impossible d'enregistrer ce favori sur cet appareil.", "Couldn't save this favorite on this device."], ["Placez l'image, puis appliquez-la aux autres pages.", "Place the image, then apply it to the other pages."], ["Rien à ajouter : l'image est déjà sur ces pages.", "Nothing to add: the image is already on those pages."], ["Ajoutez une police complète pour les conserver.", "Add a complete font to keep them."], [" pages ajoutées. Annulation possible (Ctrl+Z).", " pages. You can undo (Ctrl+Z)."], [" page ajoutée. Annulation possible (Ctrl+Z).", " page. You can undo (Ctrl+Z)."], ["Ajouter un tampon (Approuvé, Confidentiel…)", "Add a stamp (Approved, Confidential…)"], [" ne sera pas conservée sur cet appareil (", " won't be kept on this device ("], ["Impossible d'ouvrir le client e-mail : ", "Unable to open the email app: "], [" (texte sur plusieurs lignes ou pivoté)", " (multi-line or rotated text)"], ["Cette image est déjà dans vos favoris.", "This image is already in your favorites."], ["Ce document ne contient aucune image.", "This document contains no images."], ["Impossible de préparer l'impression.", "Could not prepare printing."], ["Impossible d'extraire les images : ", "Couldn't extract the images: "], ["Surligner, souligner ou barrer (H)", "Highlight, underline or strike through (H)"], ["Fonction « Invoice → CN » activée.", "“Invoice → CN” feature enabled."], ["Fonction « Invoice → CN » masquée.", "“Invoice → CN” feature hidden."], ["Dessinez d'abord votre signature.", "Draw your signature first."], ["Impossible d'ouvrir ce fichier (", "Unable to open this file ("], ["Cette image n'a pas pu être lue.", "This image could not be read."], ["Impossible de générer le PDF : ", "Unable to generate the PDF: "], ["non conservée(s) au redémarrage", "not kept after restart"], ["Ajouter cette image aux favoris", "Add this image to favorites"], ["Retirer cette image des favoris", "Remove this image from favorites"], ["Impossible de lire cette image.", "Couldn't read this image."], ["Choisir une image de signature…", "Choose a signature image…"], ["Ajouter une image aux favoris…", "Add an image to favorites…"], ["Surligner / souligner / barrer", "Highlight / underline / strike through"], ["lecture du contenu impossible", "content can't be read"], ["Choisissez d'abord une image.", "Choose an image first."], ["Imprimer le document (Ctrl+P)", "Print the document (Ctrl+P)"], [" de l'ordinateur disponibles", " from the computer available"], ["Préparation de l'impression…", "Preparing to print…"], [" de l'ordinateur disponible", " from the computer available"], ["conservée(s) au redémarrage", "kept after restart"], ["Mémoriser sur cet appareil", "Remember on this device"], ["Mémoriser dans les favoris", "Save to favorites"], ["La conversion a échoué : ", "The conversion failed: "], ["conservées au redémarrage", "kept after restart"], ["Tapez le texte du tampon.", "Type the stamp text."], ["Supprimer cette signature", "Delete this signature"], ["Extraire les images (zip)", "Extract images (zip)"], ["conservée au redémarrage", "kept after restart"], ["Préparation de la photo…", "Preparing the photo…"], ["Tapez d'abord votre nom.", "Type your name first."], ["Utiliser cette signature", "Use this signature"], ["Toutes sauf la première", "All except the first"], ["Choisir une photo (OCR)", "Choose a photo (OCR)"], ["Prendre une photo (OCR)", "Take a photo (OCR)"], ["Ajouter la date du jour", "Add today's date"], ["La signature est vide.", "The signature is empty."], ["Image sur chaque page", "Image on every page"], ["Ajouter une signature", "Add a signature"], ["À propos · Let Us PDF", "About · Let Us PDF"], ["Recherche des images…", "Looking for images…"], ["Enregistrées dans : ", "Saved in: "], ["Ajoutée aux favoris.", "Added to favorites."], ["Retirée des favoris.", "Removed from favorites."], ["Photo → texte (OCR)…", "Photo → text (OCR)…"], ["Police d'origine : ", "Original font: "], ["Retirer des favoris", "Remove from favorites"], ["Photo → texte (OCR)", "Photo → text (OCR)"], ["Choisir une image…", "Choose an image…"], ["Placer cette image", "Place this image"], ["Ajout aux favoris…", "Adding to favorites…"], ["Image ajoutée sur ", "Image added to "], ["Placer sur la page", "Place on page"], ["Texte personnalisé", "Custom text"], ["Zone de signature", "Signature area"], ["Envoyer par email", "Send by email"], ["Imprimer (Ctrl+P)", "Print (Ctrl+P)"], ["Aller à la page ", "Go to page "], [" ligne supprimée", " line removed"], ["Toutes les pages", "All pages"], ["Pages concernées", "Pages concerned"], ["POUR INFORMATION", "FOR INFORMATION"], ["erreur inconnue", "unknown error"], ["Invoice → CN : ", "Invoice → CN: "], ["Introuvable : ", "Not found: "], ["Remplacée par ", "Replaced by "], ["« CreditNote »", "“CreditNote”"], ["Pages impaires", "Odd pages"], [" ne sera pas", " won't be"], ["Pages paires", "Even pages"], ["Enregistrées", "Saved"], ["CONFIDENTIEL", "CONFIDENTIAL"], [" en négatif", " made negative"], ["Appliquer", "Apply"], ["Signature", "Signature"], ["Souligner", "Underline"], ["Votre nom", "Your name"], ["Manuscrit", "Handwriting"], ["Classique", "Classic"], ["BROUILLON", "DRAFT"], ["Imprimer…", "Print…"], ["« Date »", "“Date”"], ["Dessiner", "Draw"], ["APPROUVÉ", "APPROVED"], ["À SIGNER", "TO SIGN"], ["Imprimer", "Print"], [" copiée", " copied"], ["Favoris", "Favorites"], ["Effacer", "Clear"], ["Ajouter", "Add"], ["Images", "Images"], ["Tampon", "Stamp"], ["Barrer", "Strike through"], ["Cursif", "Cursive"], ["Aperçu", "Preview"], ["REFUSÉ", "REFUSED"], ["Page ", "Page "], ["Style", "Style"], ["Taper", "Type"], ["Encre", "Ink"], ["COPIE", "COPY"], ["PAYÉ", "PAID"]];
   const nrm=s=>s.replace(/’/g,"'").replace(/[  ]/g,' ').replace(/\s+/g,' ').trim();
   const pl=(n,a,b)=>n>1?b:a;
   const PAT=[
