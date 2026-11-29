@@ -380,8 +380,8 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
     <div class="brand"><i data-i="doc"></i><span>Let Us PDF</span></div>
     <button class="btn" id="bOpen" aria-haspopup="menu"><span data-i="open"></span>Ouvrir<span data-i="chev"></span></button>
     <button class="btn primary" id="bSave" disabled title="Enregistrer (Ctrl+S)"><span data-i="save"></span><span class="hide-s2">Enregistrer</span></button>
-    <button class="btn" id="bPrint" disabled title="Imprimer (Ctrl+P)"><span data-i="print"></span><span class="hide-s hide-l">Imprimer</span></button>
     <button class="btn" id="bSaveAs" disabled title="Enregistrer sous… (Ctrl+Maj+S)"><span data-i="saveas"></span><span class="hide-s hide-l">Enregistrer sous</span></button>
+    <button class="btn" id="bPrint" disabled title="Imprimer (Ctrl+P)"><span data-i="print"></span><span class="hide-s hide-l">Imprimer</span></button>
     <div class="sep"></div>
     <button class="btn icon" id="bUndo" title="Annuler (Ctrl+Z)" disabled data-i="undo"></button>
     <button class="btn icon" id="bRedo" title="Rétablir (Ctrl+Y)" disabled data-i="redo"></button>
@@ -393,7 +393,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
     <button class="btn icon" id="bNext" title="Page suivante" data-i="down"></button>
     <div class="sep"></div>
     <button class="btn icon" id="bZout" title="Zoom arrière (Ctrl+-)" data-i="minus"></button>
-    <span class="lbl" id="zLbl" style="min-width:42px;text-align:center">100 %</span>
+    <span class="lbl" id="zLbl" title="Double-clic : ajuster à la page" style="min-width:42px;text-align:center;cursor:default">100 %</span>
     <button class="btn icon" id="bZin" title="Zoom avant (Ctrl++)" data-i="plus"></button>
     <button class="btn" id="bFitP" hidden>Page</button>
     <div class="sep"></div>
@@ -423,6 +423,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
     <button class="btn" data-tool="note" title="Ajouter, modifier ou supprimer un commentaire (N)"><span data-i="note"></span><span class="hide-m">Note</span></button>
     <button class="btn" data-tool="shot" title="Capture d'une zone du document (C)"><span data-i="shot"></span><span class="hide-m">Capture</span></button>
     <button class="btn" id="bFonts" title="Ajouter ou gérer des polices"><span data-i="font"></span><span class="hide-s hide-m">Polices</span></button>
+    <button class="btn primary" id="bOcr" hidden title="Ce document semble scanné : reconnaître le texte pour pouvoir le chercher et le modifier"><span data-i="doc"></span><span class="hide-m">Reconnaître le texte (OCR)</span></button>
     <button class="btn" id="bSpecial" title="Fonctions spéciales" aria-haspopup="menu"><span data-i="special"></span><span>Spécial</span><span data-i="chev"></span></button>
   </div>
   <div id="tabs" class="tabs" hidden role="tablist" aria-label="Documents ouverts"></div>
@@ -488,7 +489,6 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
 <div id="pgMenu" hidden role="menu"><button class="mi" role="menuitem" data-pg="blank">Ajouter une page vide</button></div>
 <div id="spMenu" hidden role="menu">
   <button class="mi" role="menuitem" data-sp="cn" title="Remplace Invoice par CreditNote, supprime la date limite et passe les montants en négatif">Invoice → CN</button>
-  <button class="mi" role="menuitem" data-sp="ocr" title="Rend un document scanné cherchable et modifiable en lisant le texte de l'image. Tout reste sur votre appareil.">Reconnaître le texte (OCR)</button>
   <button class="mi" role="menuitem" data-sp="split" title="Affiche le document deux fois, côte à côte, avec navigation et recherche indépendantes">Split view</button>
   <button class="mi" role="menuitem" data-sp="email" title="Ouvre le client e-mail avec le PDF actif en pièce jointe">Envoyer par email</button>
   <button class="mi" role="menuitem" data-sp="extimg" title="Extrait toutes les images du PDF et les range dans un fichier zip">Extraire les images (zip)</button>
