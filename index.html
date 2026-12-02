@@ -163,6 +163,7 @@ button,input,select{font:inherit;color:inherit}
 .tabs{display:flex;align-items:flex-end;gap:2px;padding:4px 10px 0;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs[hidden]{display:none!important}
+.tab.dragging{opacity:.4}.tab.dropL{box-shadow:inset 2px 0 0 var(--accent)}.tab.dropR{box-shadow:inset -2px 0 0 var(--accent)}
 .tab{display:flex;align-items:center;gap:6px;flex:0 1 190px;min-width:96px;height:28px;padding:0 4px 0 10px;border:1px solid transparent;border-bottom:0;border-radius:7px 7px 0 0;color:var(--muted);cursor:pointer;font-size:12.5px;user-select:none}
 .tab:hover{background:var(--accent-soft)}
 .tab.on{background:var(--bg);color:var(--fg);border-color:var(--line);box-shadow:inset 0 2px 0 var(--accent);margin-bottom:-1px;height:29px}
@@ -177,6 +178,7 @@ button,input,select{font:inherit;color:inherit}
 #spMenu[hidden],#openMenu[hidden],#pgMenu[hidden]{display:none!important}
 #spMenu .mi,#openMenu .mi,#pgMenu .mi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--fg);padding:8px 10px;border-radius:5px;cursor:pointer;font:inherit}
 #spMenu .mi:hover,#spMenu .mi:focus-visible,#pgMenu .mi:hover,#pgMenu .mi:focus-visible,#openMenu .mi:hover,#openMenu .mi:focus-visible{background:var(--accent-soft);outline:none}
+#pgMenu .mi:disabled{opacity:.45;cursor:default}
 #spMenu .mi.on{background:var(--accent-soft)}
 #spMenu .mi.on::after{content:'✓';margin-left:auto;color:var(--accent);font-weight:700}
 #openMenu{min-width:240px;max-width:320px}
@@ -404,8 +406,8 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
     <button class="btn icon mob-only" id="bMvDn" title="Descendre les pages sélectionnées" data-i="mvdn"></button>
     <button class="btn icon" id="bBlank" hidden title="Insérer une page vide après" data-i="blank"></button>
     <button class="btn" id="bMerge" title="Fusionner : choisir un autre PDF et ajouter toutes ses pages à la fin de celui-ci" disabled><span data-i="merge"></span><span class="hide-s hide-l">Fusionner</span></button>
-    <button class="btn icon" id="bCopyPg" title="Copier les pages sélectionnées (Ctrl+C dans les miniatures), pour les coller dans un autre onglet" data-i="dup" disabled></button>
-    <button class="btn icon" id="bPastePg" title="Coller les pages copiées après la page sélectionnée (Ctrl+V dans les miniatures)" data-i="paste" disabled></button>
+    <button class="btn icon" id="bCopyPg" hidden title="Copier les pages sélectionnées (Ctrl+C dans les miniatures), pour les coller dans un autre onglet" data-i="dup" disabled></button>
+    <button class="btn icon" id="bPastePg" hidden title="Coller les pages copiées après la page sélectionnée (Ctrl+V dans les miniatures)" data-i="paste" disabled></button>
     <button class="btn icon mob-only" id="bDelPg" title="Supprimer les pages sélectionnées" data-i="trash"></button>
     <button class="btn icon themesel" id="bSettings" title="Réglages" aria-haspopup="dialog" data-i="gear"></button>
   </div>
@@ -486,7 +488,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
   </aside>
   </div>
 </div>
-<div id="pgMenu" hidden role="menu"><button class="mi" role="menuitem" data-pg="blank">Ajouter une page vide</button></div>
+<div id="pgMenu" hidden role="menu"></div>
 <div id="spMenu" hidden role="menu">
   <button class="mi" role="menuitem" data-sp="cn" title="Remplace Invoice par CreditNote, supprime la date limite et passe les montants en négatif">Invoice → CN</button>
   <button class="mi" role="menuitem" data-sp="split" title="Affiche le document deux fois, côte à côte, avec navigation et recherche indépendantes">Split view</button>
