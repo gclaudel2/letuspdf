@@ -49,7 +49,7 @@ $$('[data-i]').forEach(e=>{e.innerHTML=ICONS[e.dataset.i]||''});
 const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const DESKTOP=!!window.__DESKTOP__;
 /* installable web app (phones/tablets): same bundled libraries as the desktop app, no local backend */
-const APP_VER='v52';
+const APP_VER='v53';
 const PWA=!!window.__PWA__;
 const NATFILES=!!window.__nativeFiles; /* macOS app: real Open / Save panels, recents and in-place save handled by Swift */
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.letuspdf); /* inside the iPhone app (WKWebView) */
@@ -3382,7 +3382,19 @@ function applyTheme(m){
   if(m==='light'||m==='dark')rootEl.setAttribute('data-theme',m);
   else if(hostTheme)rootEl.setAttribute('data-theme',hostTheme);
   else rootEl.removeAttribute('data-theme');
+  syncTitleBar();
 }
+/* Windows app: the window's title bar follows the theme (dark bar in dark mode) */
+function syncTitleBar(){
+  if(!DESKTOP)return;
+  try{
+    const cs=getComputedStyle(rootEl),th=rootEl.getAttribute('data-theme');
+    const dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    const hex=v=>{v=(v||'').trim().replace('#','');return /^[0-9a-f]{6}$/i.test(v)?v:''};
+    fetch('/api/theme?mode='+(dark?'dark':'light')+'&bg='+hex(cs.getPropertyValue('--panel'))+'&fg='+hex(cs.getPropertyValue('--fg')),{method:'POST',headers:{'X-LetUs':'1'}}).catch(()=>{});
+  }catch(e){}
+}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTitleBar)}catch(e){}
 let themeMode='auto';
 try{themeMode=localStorage.getItem('atelier-theme')||'auto'}catch(e){}
 if(!['auto','light','dark'].includes(themeMode))themeMode='auto';
