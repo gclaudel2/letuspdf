@@ -46,10 +46,9 @@ const ICONS={
 let pageClip=null;
 $$('[data-i]').forEach(e=>{e.innerHTML=ICONS[e.dataset.i]||''});
 
-const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const DESKTOP=!!window.__DESKTOP__;
 /* installable web app (phones/tablets): same bundled libraries as the desktop app, no local backend */
-const APP_VER='v55';
+const APP_VER='v56';
 const PWA=!!window.__PWA__;
 const NATFILES=!!window.__nativeFiles; /* macOS app: real Open / Save panels, recents and in-place save handled by Swift */
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.letuspdf); /* inside the iPhone app (WKWebView) */
@@ -61,7 +60,7 @@ const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 /* decoders and font data that pdf.js loads on demand: JBIG2 (scanner/copier PDFs), JPEG 2000, colour profiles,
    CJK character maps and the standard 14 fonts. Without them such PDFs render blank or with wrong glyphs. */
 const PDFOPTS=LOCAL?(()=>{const b=new URL('./lib/pdfjs/',location.href).href;return{wasmUrl:b+'wasm/',cMapUrl:b+'cmaps/',cMapPacked:true,standardFontDataUrl:b+'standard_fonts/',iccUrl:b+'iccs/'}})():{};
-pdfjsLib.GlobalWorkerOptions.workerSrc=LOCAL?'./lib/pdf.worker.min.mjs':PDFJS_BASE+'pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='./lib/pdf.worker.min.mjs';
 
 const S={pdf:null,bytes:null,name:'document',pages:[],zoom:1,tool:'sel',annots:[],sel:null,hist:['[]'],hi:0,
   imgs:{},cur:1,gen:0,q:'',hits:[],hix:-1,enc:false,dirty:false,pendingImg:null,fonts:[],thSel:new Set(),saveName:null,fileHandle:null,fileToken:null,hinted:{},tabs:[],ti:-1,
@@ -2005,7 +2004,7 @@ let fkP=null;
 function loadFontkit(){
   if(window.fontkit)return Promise.resolve();
   if(fkP)return fkP;
-  const urls=(LOCAL?['lib/fontkit.js']:[]).concat(['https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js','https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js','https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.js']);
+  const urls=['lib/fontkit.js'];
   fkP=(async()=>{
     for(const u of urls){try{await loadScript(u);if(window.fontkit)return}catch(e){}}
     fkP=null;throw new Error('fontkit');
