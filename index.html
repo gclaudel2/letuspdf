@@ -23,47 +23,6 @@
   --bg:#12161d; --panel:#1a202a; --panel2:#222a37; --line:#303a4a; --fg:#e5e9f1; --muted:#93a0b5;
   --accent:#3cc1b6; --accent-fg:#07201e; --accent-soft:rgba(60,193,182,.16);
   --edit:#f0953c; --hl:rgba(255,205,0,.4); --danger:#ee6b6b; --shadow:0 1px 3px rgba(0,0,0,.5),0 6px 22px rgba(0,0,0,.4); color-scheme:dark}
-
-/* ===== Ruban (ordinateur : web, Windows, Mac) ===== */
-@media (min-width:701px){
-:root:not(.phone){--bg:#d9d3c3;--panel:#efe9db;--panel2:#fbf9f4;--line:#d8d1c0;--fg:#2b2a26;--muted:#6a6556;--accent:#1f5a4f;--accent-fg:#fff;--accent-soft:rgba(31,90,79,.12);--hdr:#17332e;--gold:#c8a45c;--edit:#b8590a;--serif:"Iowan Old Style","Source Serif 4",Georgia,"Times New Roman",serif}
-}
-@media (min-width:701px) and (prefers-color-scheme:dark){:root:not(.phone):not([data-theme="light"]){--bg:#101315;--panel:#1a1e21;--panel2:#22272b;--line:#323840;--fg:#ece8dc;--muted:#a09b8b;--accent:#d4b36a;--accent-fg:#17332e;--accent-soft:rgba(212,179,106,.16);--hdr:#0d1f1b;--gold:#c8a45c;--edit:#f0953c}}
-@media (min-width:701px){:root:not(.phone)[data-theme="dark"]{--bg:#101315;--panel:#1a1e21;--panel2:#22272b;--line:#323840;--fg:#ece8dc;--muted:#a09b8b;--accent:#d4b36a;--accent-fg:#17332e;--accent-soft:rgba(212,179,106,.16);--hdr:#0d1f1b;--gold:#c8a45c;--edit:#f0953c}}
-#ribtabs{display:none}
-@media (min-width:701px){
-html:not(.phone) #topbar{background:var(--hdr);color:#f3efe4;border:0;height:44px;padding:0 18px;flex-wrap:nowrap;gap:10px;overflow:visible}
-html:not(.phone) #topbar .brand{font:600 17px/1 var(--serif);letter-spacing:.2px;margin-right:auto}
-html:not(.phone) #topbar .brand i{background:var(--gold);color:var(--hdr);border-radius:5px}
-html:not(.phone) #topbar .btn{color:#f3efe4;border:1px solid rgba(243,239,228,.34);border-radius:4px;height:30px}
-html:not(.phone) #topbar .btn:hover:not(:disabled){background:rgba(243,239,228,.12)}
-html:not(.phone) #topbar .btn.primary{background:var(--gold);border-color:var(--gold);color:#17332e;font-weight:600}
-html:not(.phone) #topbar .btn.icon{border-color:transparent}
-html:not(.phone) #ribtabs{display:flex;align-items:flex-end;gap:2px;height:36px;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
-html:not(.phone) .rt{height:30px;padding:0 18px;margin-bottom:-1px;border:1px solid transparent;border-bottom:0;border-radius:5px 5px 0 0;background:none;color:var(--muted);cursor:pointer}
-html:not(.phone) .rt:hover{color:var(--fg)}
-html:not(.phone) .rt.on{background:var(--panel2);border-color:var(--line);color:var(--accent);font-weight:600}
-html:not(.phone) #tools{background:var(--panel2);height:92px;padding:0 10px;gap:0;flex-wrap:nowrap;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
-html:not(.phone) #tools .rg{display:flex;flex-direction:column;flex:none;padding:0 8px;border-right:1px solid var(--line)}
-html:not(.phone) #tools .rg.right{margin-left:auto;border-right:0;border-left:1px solid var(--line)}
-html:not(.phone) #tools[data-rt="home"] .rg[data-g="pages"],html:not(.phone) #tools[data-rt="pages"] .rg[data-g="home"]{display:none}
-html:not(.phone) #tools .rgb{display:flex;flex:1;align-items:center;gap:2px}
-html:not(.phone) #tools .rgl{text-align:center;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);padding-bottom:5px}
-html:not(.phone) #tools .rsep{width:1px;height:34px;background:var(--line);margin:0 6px}
-html:not(.phone) #tools .btn{flex-direction:column;justify-content:center;gap:5px;height:60px;min-width:58px;padding:6px 9px;font-size:11.5px;line-height:1.15;border-radius:6px;white-space:normal;text-align:center}
-html:not(.phone) #tools .btn svg{width:20px;height:20px}
-html:not(.phone) #tools .btn.icon{width:36px;min-width:0;height:36px;padding:0}
-html:not(.phone) #tools .hide-m,html:not(.phone) #tools .hide-s,html:not(.phone) #tools .hide-l{display:inline}
-html:not(.phone) #bOcr{max-width:118px}
-html:not(.phone) #tools .btn.primary{background:var(--accent);color:var(--accent-fg)}
-html:not(.phone) #tools .inp.num{height:30px}
-html:not(.phone) #topbar .themesel{margin-left:0}
-html:not(.phone) #tools .btn>[data-i="chev"]{display:none}
-}
-@media (min-width:1100px){html:not(.phone) #topbar .hide-l,html:not(.phone) #topbar .hide-s{display:inline}}
-@media (min-width:701px){
-html:not(.phone) #tools .lbl{color:var(--fg);font-weight:600}
-}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font:14px/1.4 var(--font);overflow:hidden}
@@ -421,67 +380,53 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
   </header>
   <div class="bar" id="topbar">
     <div class="brand"><i data-i="doc"></i><span>Let Us PDF</span></div>
+    <button class="btn" id="bOpen" aria-haspopup="menu"><span data-i="open"></span>Ouvrir<span data-i="chev"></span></button>
     <button class="btn primary" id="bSave" disabled title="Enregistrer (Ctrl+S)"><span data-i="save"></span><span class="hide-s2">Enregistrer</span></button>
     <button class="btn" id="bSaveAs" disabled title="Enregistrer sous… (Ctrl+Maj+S)"><span data-i="saveas"></span><span class="hide-s hide-l">Enregistrer sous</span></button>
     <button class="btn" id="bPrint" disabled title="Imprimer (Ctrl+P)"><span data-i="print"></span><span class="hide-s hide-l">Imprimer</span></button>
-    <button class="btn icon themesel" id="bSettings" title="Réglages" aria-haspopup="dialog" data-i="gear"></button>
-  </div>
-  <div id="ribtabs" role="tablist" aria-label="Ruban"><button class="rt on" role="tab" data-rt="home">Accueil</button><button class="rt" role="tab" data-rt="pages">Pages</button></div>
-  <div class="bar" id="tools" data-rt="home" role="toolbar" aria-label="Outils">
-    <div class="rg" data-g="home"><div class="rgb">
-    <button class="btn" id="bOpen" aria-haspopup="menu"><span data-i="open"></span>Ouvrir<span data-i="chev"></span></button>
-    </div><div class="rgl">Fichier</div></div>
-    <div class="rg" data-g="home"><div class="rgb">
-    <button class="btn on" data-tool="sel" title="Sélection et lecture (V)"><span data-i="cursor"></span><span class="hide-m">Lecture</span></button>
-    <button class="btn" data-tool="edit" title="Modifier le texte existant (E)"><span data-i="edit"></span><span class="hide-m">Modifier</span></button>
-    <button class="btn" data-tool="text" title="Ajouter du texte (T)"><span data-i="type"></span><span class="hide-m">Texte</span></button>
-    </div><div class="rgl">Outils</div></div>
-    <div class="rg" data-g="home"><div class="rgb">
-    <button class="btn" id="bSign" title="Ajouter une signature"><span data-i="sign"></span><span class="hide-m">Signature</span></button>
-    <button class="btn" id="bStamp" title="Ajouter un tampon (Approuvé, Confidentiel…)"><span data-i="stamp"></span><span class="hide-m">Tampon</span></button>
-    <button class="btn" data-tool="image" title="Ajouter une image (I)"><span data-i="image"></span><span class="hide-m">Image</span></button>
-    <button class="btn" data-tool="link" title="Ajouter, modifier ou supprimer un lien hypertexte (L)"><span data-i="link"></span><span class="hide-m">Lien</span></button>
-    </div><div class="rgl">Insérer</div></div>
-    <div class="rg" data-g="home"><div class="rgb">
-    <button class="btn" data-tool="hl" title="Surligner, souligner ou barrer (H)"><span data-i="hl"></span><span class="hide-m">Surligner</span></button>
-    <button class="btn" data-tool="rect" title="Rectangle ou masque (R)"><span data-i="rect"></span><span class="hide-m">Rectangle</span></button>
-    <button class="btn" data-tool="pen" title="Stylo (P)"><span data-i="pen"></span><span class="hide-m">Stylo</span></button>
-    <button class="btn" data-tool="note" title="Ajouter, modifier ou supprimer un commentaire (N)"><span data-i="note"></span><span class="hide-m">Note</span></button>
-    </div><div class="rgl">Annotation</div></div>
-    <div class="rg" data-g="home"><div class="rgb">
-    <button class="btn" data-tool="shot" title="Capture d'une zone du document (C)"><span data-i="shot"></span><span class="hide-m">Capture</span></button>
-    <button class="btn" id="bFonts" title="Ajouter ou gérer des polices"><span data-i="font"></span><span class="hide-s hide-m">Polices</span></button>
-    <button class="btn primary" id="bOcr" hidden title="Ce document semble scanné : reconnaître le texte pour pouvoir le chercher et le modifier"><span data-i="doc"></span><span class="hide-m">Reconnaître le texte (OCR)</span></button>
-    <button class="btn" id="bSpecial" title="Fonctions spéciales" aria-haspopup="menu"><span data-i="special"></span><span>Spécial</span><span data-i="chev"></span></button>
-    </div><div class="rgl">Plus</div></div>
-    <div class="rg" data-g="pages"><div class="rgb">
+    <div class="sep"></div>
+    <button class="btn icon" id="bUndo" title="Annuler (Ctrl+Z)" disabled data-i="undo"></button>
+    <button class="btn icon" id="bRedo" title="Rétablir (Ctrl+Y)" disabled data-i="redo"></button>
+    <div class="sep"></div>
     <button class="btn icon" id="bThumbs" title="Miniatures" data-i="sidebar"></button>
     <button class="btn icon" id="bPrev" title="Page précédente" data-i="up"></button>
     <input class="inp num" id="pgIn" value="1" inputmode="numeric" aria-label="Page">
     <span class="lbl" id="pgTot">/ 0</span>
     <button class="btn icon" id="bNext" title="Page suivante" data-i="down"></button>
-    </div><div class="rgl">Navigation</div></div>
-    <div class="rg" data-g="pages"><div class="rgb">
-    <button class="btn" id="bMerge" title="Fusionner : choisir un autre PDF et ajouter toutes ses pages à la fin de celui-ci" disabled><span data-i="merge"></span><span class="hide-s hide-l">Fusionner</span></button>
-    <button class="btn icon" id="bBlank" hidden title="Insérer une page vide après" data-i="blank"></button>
-    <button class="btn icon" id="bCopyPg" hidden title="Copier les pages sélectionnées (Ctrl+C dans les miniatures), pour les coller dans un autre onglet" data-i="dup" disabled></button>
-    <button class="btn icon" id="bPastePg" hidden title="Coller les pages copiées après la page sélectionnée (Ctrl+V dans les miniatures)" data-i="paste" disabled></button>
+    <div class="sep"></div>
+    <button class="btn icon" id="bZout" title="Zoom arrière (Ctrl+-)" data-i="minus"></button>
+    <span class="lbl" id="zLbl" title="Double-clic : ajuster à la page" style="min-width:42px;text-align:center;cursor:default">100 %</span>
+    <button class="btn icon" id="bZin" title="Zoom avant (Ctrl++)" data-i="plus"></button>
+    <button class="btn" id="bFitP" hidden>Page</button>
+    <div class="sep"></div>
+    <button class="btn icon" id="bSearch" title="Rechercher (Ctrl+F)" data-i="search"></button>
     <button class="btn icon mob-only" id="bRotL" title="Pivoter les pages sélectionnées à gauche" data-i="rotl"></button>
     <button class="btn icon mob-only" id="bRotR" title="Pivoter les pages sélectionnées à droite" data-i="rotr"></button>
     <button class="btn icon mob-only" id="bMvUp" title="Monter les pages sélectionnées" data-i="mvup"></button>
     <button class="btn icon mob-only" id="bMvDn" title="Descendre les pages sélectionnées" data-i="mvdn"></button>
+    <button class="btn icon" id="bBlank" hidden title="Insérer une page vide après" data-i="blank"></button>
+    <button class="btn" id="bMerge" title="Fusionner : choisir un autre PDF et ajouter toutes ses pages à la fin de celui-ci" disabled><span data-i="merge"></span><span class="hide-s hide-l">Fusionner</span></button>
+    <button class="btn icon" id="bCopyPg" hidden title="Copier les pages sélectionnées (Ctrl+C dans les miniatures), pour les coller dans un autre onglet" data-i="dup" disabled></button>
+    <button class="btn icon" id="bPastePg" hidden title="Coller les pages copiées après la page sélectionnée (Ctrl+V dans les miniatures)" data-i="paste" disabled></button>
     <button class="btn icon mob-only" id="bDelPg" title="Supprimer les pages sélectionnées" data-i="trash"></button>
-    </div><div class="rgl">Pages</div></div>
-    <div class="rg right"><div class="rgb">
-    <button class="btn icon" id="bUndo" title="Annuler (Ctrl+Z)" disabled data-i="undo"></button>
-    <button class="btn icon" id="bRedo" title="Rétablir (Ctrl+Y)" disabled data-i="redo"></button>
-    <span class="rsep"></span>
-    <button class="btn icon" id="bSearch" title="Rechercher (Ctrl+F)" data-i="search"></button>
-    <button class="btn icon" id="bZout" title="Zoom arrière (Ctrl+-)" data-i="minus"></button>
-    <span class="lbl" id="zLbl" title="Double-clic : ajuster à la page" style="min-width:46px;text-align:center;cursor:default">100 %</span>
-    <button class="btn icon" id="bZin" title="Zoom avant (Ctrl++)" data-i="plus"></button>
-    <button class="btn" id="bFitP" hidden>Page</button>
-    </div><div class="rgl">Affichage</div></div>
+    <button class="btn icon themesel" id="bSettings" title="Réglages" aria-haspopup="dialog" data-i="gear"></button>
+  </div>
+  <div class="bar" id="tools" role="toolbar" aria-label="Outils">
+    <button class="btn on" data-tool="sel" title="Sélection et lecture (V)"><span data-i="cursor"></span><span class="hide-m">Lecture</span></button>
+    <button class="btn" data-tool="edit" title="Modifier le texte existant (E)"><span data-i="edit"></span><span class="hide-m">Modifier</span></button>
+    <button class="btn" data-tool="text" title="Ajouter du texte (T)"><span data-i="type"></span><span class="hide-m">Texte</span></button>
+    <button class="btn" id="bSign" title="Ajouter une signature"><span data-i="sign"></span><span class="hide-m">Signature</span></button>
+    <button class="btn" id="bStamp" title="Ajouter un tampon (Approuvé, Confidentiel…)"><span data-i="stamp"></span><span class="hide-m">Tampon</span></button>
+    <button class="btn" data-tool="image" title="Ajouter une image (I)"><span data-i="image"></span><span class="hide-m">Image</span></button>
+    <button class="btn" data-tool="hl" title="Surligner, souligner ou barrer (H)"><span data-i="hl"></span><span class="hide-m">Surligner</span></button>
+    <button class="btn" data-tool="rect" title="Rectangle ou masque (R)"><span data-i="rect"></span><span class="hide-m">Rectangle</span></button>
+    <button class="btn" data-tool="pen" title="Stylo (P)"><span data-i="pen"></span><span class="hide-m">Stylo</span></button>
+    <button class="btn" data-tool="link" title="Ajouter, modifier ou supprimer un lien hypertexte (L)"><span data-i="link"></span><span class="hide-m">Lien</span></button>
+    <button class="btn" data-tool="note" title="Ajouter, modifier ou supprimer un commentaire (N)"><span data-i="note"></span><span class="hide-m">Note</span></button>
+    <button class="btn" data-tool="shot" title="Capture d'une zone du document (C)"><span data-i="shot"></span><span class="hide-m">Capture</span></button>
+    <button class="btn" id="bFonts" title="Ajouter ou gérer des polices"><span data-i="font"></span><span class="hide-s hide-m">Polices</span></button>
+    <button class="btn primary" id="bOcr" hidden title="Ce document semble scanné : reconnaître le texte pour pouvoir le chercher et le modifier"><span data-i="doc"></span><span class="hide-m">Reconnaître le texte (OCR)</span></button>
+    <button class="btn" id="bSpecial" title="Fonctions spéciales" aria-haspopup="menu"><span data-i="special"></span><span>Spécial</span><span data-i="chev"></span></button>
   </div>
   <div id="tabs" class="tabs" hidden role="tablist" aria-label="Documents ouverts"></div>
   <div id="main">

@@ -49,7 +49,7 @@ $$('[data-i]').forEach(e=>{e.innerHTML=ICONS[e.dataset.i]||''});
 const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const DESKTOP=!!window.__DESKTOP__;
 /* installable web app (phones/tablets): same bundled libraries as the desktop app, no local backend */
-const APP_VER='v54';
+const APP_VER='v55';
 const PWA=!!window.__PWA__;
 const NATFILES=!!window.__nativeFiles; /* macOS app: real Open / Save panels, recents and in-place save handled by Swift */
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.letuspdf); /* inside the iPhone app (WKWebView) */
@@ -3302,7 +3302,6 @@ $('#bRotL').onclick=()=>pageOp('rotl');$('#bRotR').onclick=()=>pageOp('rotr');
 $('#bMvUp').onclick=()=>pageOp('up');$('#bMvDn').onclick=()=>pageOp('down');
 $('#bBlank').onclick=()=>pageOp('blank');$('#bDelPg').onclick=()=>pageOp('del');
 $$('#tools [data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
-$$('#ribtabs [data-rt]').forEach(t=>t.onclick=()=>{$('#tools').dataset.rt=t.dataset.rt;$$('#ribtabs .rt').forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)})});
 
 viewer.addEventListener('pointerdown',e=>{
   if(!S.sel||e.target.closest('[data-id]')||e.target.closest('.al'))return;
