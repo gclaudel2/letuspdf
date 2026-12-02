@@ -49,7 +49,7 @@ $$('[data-i]').forEach(e=>{e.innerHTML=ICONS[e.dataset.i]||''});
 const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const DESKTOP=!!window.__DESKTOP__;
 /* installable web app (phones/tablets): same bundled libraries as the desktop app, no local backend */
-const APP_VER='v51';
+const APP_VER='v52';
 const PWA=!!window.__PWA__;
 const NATFILES=!!window.__nativeFiles; /* macOS app: real Open / Save panels, recents and in-place save handled by Swift */
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.letuspdf); /* inside the iPhone app (WKWebView) */

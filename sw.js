@@ -1,5 +1,5 @@
 /* Let Us PDF - service worker: works offline once visited, and receives files shared from other apps (Android) */
-const VERSION='v51';
+const VERSION='v52';
 const CACHE = 'letuspdf-' + VERSION;
 const SHARE = 'letuspdf-share';
 const ASSETS = [
@@ -50,6 +50,9 @@ self.addEventListener('fetch', e => {
   }
 
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+
+  /* installers (zip, dmg...) are plain downloads: never touch them, or some browsers show the binary content in a page instead of saving it */
+  if (/\/downloads\//.test(url.pathname)) return;
 
   /* the page itself and the app code: network first (fresh when online), cache when offline */
   const isCode = req.mode === 'navigate' || url.pathname.endsWith('/') || /\/(index\.html|app\.js|sw\.js|manifest\.webmanifest)$/.test(url.pathname);
