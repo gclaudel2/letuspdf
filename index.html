@@ -23,6 +23,16 @@
   --bg:#12161d; --panel:#1a202a; --panel2:#222a37; --line:#303a4a; --fg:#e5e9f1; --muted:#93a0b5;
   --accent:#3cc1b6; --accent-fg:#07201e; --accent-soft:rgba(60,193,182,.16);
   --edit:#f0953c; --hl:rgba(255,205,0,.4); --danger:#ee6b6b; --shadow:0 1px 3px rgba(0,0,0,.5),0 6px 22px rgba(0,0,0,.4); color-scheme:dark}
+/* outil Main + ascenseurs plus épais (ordinateur) */
+html.phone .t-hand{display:none!important}
+.tool-hand .page,.tool-hand .tl span{cursor:grab;-webkit-user-select:none;user-select:none}
+.tool-hand.panning,.tool-hand.panning *{cursor:grabbing!important}
+@media (pointer:fine){
+#viewer::-webkit-scrollbar,#viewer2::-webkit-scrollbar,#thumbs::-webkit-scrollbar{width:18px;height:18px}
+#viewer::-webkit-scrollbar-track,#viewer2::-webkit-scrollbar-track,#thumbs::-webkit-scrollbar-track,#viewer::-webkit-scrollbar-corner,#viewer2::-webkit-scrollbar-corner{background:var(--panel)}
+#viewer::-webkit-scrollbar-thumb,#viewer2::-webkit-scrollbar-thumb,#thumbs::-webkit-scrollbar-thumb{background:rgba(120,125,135,.55);border:3px solid var(--panel);border-radius:9px;min-height:44px;min-width:44px}
+#viewer::-webkit-scrollbar-thumb:hover,#viewer2::-webkit-scrollbar-thumb:hover,#thumbs::-webkit-scrollbar-thumb:hover{background:rgba(120,125,135,.8)}
+}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font:14px/1.4 var(--font);overflow:hidden}
@@ -97,7 +107,7 @@ button,input,select{font:inherit;color:inherit}
    so its links stay active regardless */
 .ll,.ll2{pointer-events:none}
 .lnkhit{position:absolute;pointer-events:none;cursor:pointer}
-.tool-sel .ll .lnkhit{pointer-events:auto}
+.tool-sel .ll .lnkhit,.tool-hand .ll .lnkhit{pointer-events:auto}
 .ll2 .lnkhit{pointer-events:auto}
 .lnkhit:hover{outline:1.5px solid var(--accent);background:rgba(11,122,117,.08)}
 .tool-hl .tl span{cursor:text}
@@ -360,7 +370,7 @@ html.phone #modal5,html.phone #modal6{top:var(--vvt,0px)!important;bottom:auto!i
 .sgdel{position:absolute;top:-8px;right:-8px;width:20px;height:20px;min-width:0;padding:0;border-radius:50%;font-size:14px;line-height:1}
 #stList{display:flex;flex-wrap:wrap;gap:8px}.stbtn{font-weight:700;border:2px solid;background:transparent}
 .fld{position:absolute;box-sizing:border-box;pointer-events:none;background:rgba(214,228,255,.93);border:1px solid #7a9be0;font-family:Helvetica,Arial,sans-serif;color:#000;padding:0 2px;margin:0;resize:none}
-.tool-sel .ll .fld{pointer-events:auto}
+.tool-sel .ll .fld,.tool-hand .ll .fld{pointer-events:auto}
 .fld[type=checkbox],.fld[type=radio]{padding:0}
 .fld:focus{outline:2px solid #1d5fbf;background:#fff}
 .only-c{display:none!important}@media(pointer:coarse){.only-c{display:inline-flex!important}}
@@ -412,7 +422,8 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
     <button class="btn icon themesel" id="bSettings" title="Réglages" aria-haspopup="dialog" data-i="gear"></button>
   </div>
   <div class="bar" id="tools" role="toolbar" aria-label="Outils">
-    <button class="btn on" data-tool="sel" title="Sélection et lecture (V)"><span data-i="cursor"></span><span class="hide-m">Lecture</span></button>
+    <button class="btn on t-hand" data-tool="hand" title="Main : lire et déplacer la page (M)"><span data-i="hand"></span><span class="hide-m">Main</span></button>
+    <button class="btn" data-tool="sel" title="Sélectionner le texte (V)"><span data-i="cursor"></span><span class="hide-m">Sélection</span></button>
     <button class="btn" data-tool="edit" title="Modifier le texte existant (E)"><span data-i="edit"></span><span class="hide-m">Modifier</span></button>
     <button class="btn" data-tool="text" title="Ajouter du texte (T)"><span data-i="type"></span><span class="hide-m">Texte</span></button>
     <button class="btn" id="bSign" title="Ajouter une signature"><span data-i="sign"></span><span class="hide-m">Signature</span></button>
@@ -432,7 +443,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
   <div id="main">
     <aside id="thumbs" hidden tabindex="0" aria-label="Pages du document"></aside>
     <div id="stage">
-      <div id="viewer" class="tool-sel">
+      <div id="viewer" class="tool-hand">
         <div id="pages"></div>
         <div class="empty" id="empty">
           <div class="drop" id="drop">
