@@ -1,10 +1,10 @@
 /* Let Us PDF - service worker: works offline once visited, and receives files shared from other apps (Android) */
-const VERSION='v58';
+const VERSION='v59';
 const CACHE = 'letuspdf-' + VERSION;
 const SHARE = 'letuspdf-share';
 const ASSETS = [
   './', './index.html', './app.js', './manifest.webmanifest',
-  './lib/pdf.min.mjs', './lib/pdf.worker.min.mjs', './lib/pdf-lib.min.js', './lib/fontkit.js',
+  './lib/pdf.min.mjs', './lib/pdf.worker.min.mjs', './lib/pdf-lib.min.js', './lib/pdfsign.js', './lib/fontkit.js',
   './lib/pdfjs/wasm/jbig2.wasm', './lib/pdfjs/wasm/openjpeg.wasm', './lib/pdfjs/wasm/qcms_bg.wasm', './lib/pdfjs/wasm/jbig2_nowasm_fallback.js', './lib/pdfjs/wasm/openjpeg_nowasm_fallback.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './favicon32.png'
 ];

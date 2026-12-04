@@ -378,6 +378,20 @@ html.phone #modal5,html.phone #modal6{top:var(--vvt,0px)!important;bottom:auto!i
 .only-p{display:none}.phone .only-p{display:inline}.phone .only-d{display:none}
 .hver{margin-top:18px;font-size:11px;color:var(--muted);opacity:.55;text-align:center;letter-spacing:.3px}
 html:not(.cn-on) [data-sp="cn"]{display:none!important}
+
+#modal7{position:fixed;inset:0;background:rgba(10,14,22,.55);z-index:60;display:grid;place-items:center;padding:16px}
+#modal7[hidden]{display:none!important}
+#modal7 .box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);max-height:100%;overflow:auto}
+#modal7 h2{margin:0;font-size:16px}
+.tool-sigpick .al{pointer-events:auto;cursor:crosshair;touch-action:none}
+.ll .sigfld{position:absolute;box-sizing:border-box;border:2px dashed #c0392b;background:rgba(255,236,180,.88);color:#7a2b00;font:600 12px Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;pointer-events:auto;padding:0 4px;overflow:hidden}
+.ll .sigfld:hover{background:rgba(255,222,140,.95)}
+#sigBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;box-shadow:var(--shadow);font-size:13px;max-width:calc(100vw - 24px)}
+#sigBar[hidden]{display:none!important}
+#sigBar .sg-ok{color:#1b7a3d}#sigBar .sg-warn{color:#b26a00}#sigBar .sg-bad{color:#c0392b}
+.sgf{display:flex;flex-direction:column;gap:3px;font-size:13px}.sgf label{color:var(--muted)}
+.sgl{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+#dsBody{display:flex;flex-direction:column;gap:9px;max-height:62vh;overflow:auto}
 </style>
 
 </head><body>
@@ -505,6 +519,10 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
   <button class="mi" role="menuitem" data-sp="split" title="Affiche le document deux fois, côte à côte, avec navigation et recherche indépendantes">Split view</button>
   <button class="mi" role="menuitem" data-sp="email" title="Ouvre le client e-mail avec le PDF actif en pièce jointe">Envoyer par email</button>
   <button class="mi" role="menuitem" data-sp="extimg" title="Extrait toutes les images du PDF et les range dans un fichier zip">Extraire les images (zip)</button>
+  <div class="mi-sep"></div>
+  <button class="mi" role="menuitem" data-sp="sign" title="Signe le document avec une signature numérique (nom, date et heure), vérifiable dans les lecteurs PDF">Signer le document…</button>
+  <button class="mi" role="menuitem" data-sp="sigfield" title="Dessine un cadre de signature à faire signer par quelqu'un d'autre">Ajouter un champ de signature</button>
+  <button class="mi" role="menuitem" data-sp="sigs" title="Affiche les signatures numériques du document et leur état">Signatures du document</button>
 </div>
 <div id="setMenu" hidden role="dialog" aria-label="Réglages"><div class="smh">Réglages</div><div class="srow"><label for="themeSel">Thème</label><select class="inp" id="themeSel" aria-label="Thème"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div><div class="srow"><label for="ocrSel">Moteur OCR</label><select class="inp" id="ocrSel" aria-label="Moteur OCR"></select></div><div class="srow"><button class="btn" id="setAbout" style="width:100%">À propos · Let Us PDF</button></div></div>
 <div id="imgMenu" hidden role="dialog" aria-label="Images"></div>
@@ -574,6 +592,12 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
   <div style="display:flex;justify-content:flex-end"><button class="btn" id="stNo">Fermer</button></div>
 </div></div>
 <input type="file" id="fSig" accept="image/*" hidden>
+<div id="modal7" hidden role="dialog" aria-modal="true"><div class="box" style="width:min(460px,100%)">
+  <h2 id="dsT">Signature</h2>
+  <div id="dsBody"></div>
+  <div id="dsBtns" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"></div>
+</div></div>
+<div id="sigBar" hidden role="status"></div>
 <div id="modal4" hidden><div class="box" style="width:min(460px,100%)">
   <h2>Polices</h2>
   <p style="margin:0;color:var(--muted)">Le PDF modifié ne peut incorporer que des polices dont le navigateur a le fichier. Ajoutez celles du document pour retrouver exactement le même rendu : les fichiers .ttf ou .otf se trouvent dans le dossier des polices de votre ordinateur. Sinon, la police standard la plus proche est utilisée.</p>
@@ -591,6 +615,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
 <input type="file" id="fFont" accept=".ttf,.otf,font/ttf,font/otf" multiple hidden>
 
 <script src="lib/pdf-lib.min.js"></script>
+<script src="lib/pdfsign.js"></script>
 <script>window.__PWA__=true</script>
 <script type="module">
 import * as pdfjs from './lib/pdf.min.mjs';
