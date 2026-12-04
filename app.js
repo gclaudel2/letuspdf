@@ -49,7 +49,7 @@ $$('[data-i]').forEach(e=>{e.innerHTML=ICONS[e.dataset.i]||''});
 
 const DESKTOP=!!window.__DESKTOP__;
 /* installable web app (phones/tablets): same bundled libraries as the desktop app, no local backend */
-const APP_VER='v61';
+const APP_VER='v62';
 const PWA=!!window.__PWA__;
 const NATFILES=!!window.__nativeFiles; /* macOS app: real Open / Save panels, recents and in-place save handled by Swift */
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.letuspdf); /* inside the iPhone app (WKWebView) */
@@ -4473,7 +4473,7 @@ async function nativeOcr(canvas,lang){
   if(!blob)throw new Error('no image');
   if(window.__nativeOcr==='windows'){
     const r=await fetch('/api/ocr?lang='+lang,{method:'POST',headers:{'X-LetUs':'1'},body:blob});
-    if(!r.ok)throw new Error('ocr '+r.status);
+    if(!r.ok){let t='';try{t=(await r.text()).trim()}catch(e){}throw new Error('OCR Windows ('+r.status+') '+t.slice(0,400))}
     return r.json();
   }
   const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
@@ -4589,7 +4589,7 @@ async function runOcr(){
     await loadBytes(new Uint8Array(saved),null,S.cur,S.annots);
     S.dirty=true;syncUi();
     toast('Reconnaissance terminée : le texte est maintenant sélectionnable, cherchable et modifiable.',6000);
-  }catch(e){console.error(e);toast('La reconnaissance du texte a échoué.',5000)}
+  }catch(e){console.error(e);toast('La reconnaissance du texte a échoué.'+(DESKTOP&&e&&e.message?' '+e.message:''),DESKTOP?15000:5000)}
   finally{busy(false)}
 }
 
