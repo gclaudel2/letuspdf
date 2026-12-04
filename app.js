@@ -49,7 +49,7 @@ $$('[data-i]').forEach(e=>{e.innerHTML=ICONS[e.dataset.i]||''});
 
 const DESKTOP=!!window.__DESKTOP__;
 /* installable web app (phones/tablets): same bundled libraries as the desktop app, no local backend */
-const APP_VER='v63';
+const APP_VER='v64';
 const PWA=!!window.__PWA__;
 const NATFILES=!!window.__nativeFiles; /* macOS app: real Open / Save panels, recents and in-place save handled by Swift */
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.letuspdf); /* inside the iPhone app (WKWebView) */
@@ -2789,7 +2789,15 @@ function startAllPages(){
 }
 
 /* ---------- ui state ---------- */
+let lastTitle=null;
+function syncTitle(){
+  const t=S.pdf?'Let Us PDF — '+(S.name||'document')+(S.dirty?' •':''):'Let Us PDF';
+  if(t===lastTitle)return;lastTitle=t;
+  document.title=t;
+  if(DESKTOP&&!window.__nativeFiles){fetch('/api/title',{method:'POST',headers:{'X-LetUs':'1'},body:t}).catch(()=>{})}
+}
 function syncUi(){
+  syncTitle();
   const has=!!S.pdf,n=S.pages.length;
   $('#bSave').disabled=!has;$('#bPrint').disabled=!has;$('#bOcr').hidden=!(has&&S.scanned);$('#bSaveAs').disabled=!has;
   $('#bUndo').disabled=S.hi<=0;$('#bRedo').disabled=S.hi>=S.hist.length-1;
@@ -2874,7 +2882,7 @@ async function saveAs(){
   if(!S.pdf)return;
   commitEdit();
   if(S.enc){toast('Ce PDF est protégé par un mot de passe : il peut être lu, mais pas enregistré après modification.',5000);return}
-  const suggested=(S.saveName||(S.name.replace(/[\\/:*?"<>|]+/g,'-').replace(/-modifie$/,'')+'-modifie'))+'.pdf';
+  const suggested=(S.saveName||S.name.replace(/[\\/:*?"<>|]+/g,'-').replace(/-modifie$/,''))+'.pdf';
   if(NATFILES){
     busy(true,'Préparation du fichier…');
     let bytes;
@@ -2903,7 +2911,7 @@ async function saveAs(){
     }
   }
   if(PWA&&COARSE){savePdf();return} /* the phone's save dialog already asks for the name and the place */
-  const name=await askName(S.saveName||(S.name.replace(/-modifie$/,'')+'-modifie'));
+  const name=await askName(S.saveName||S.name.replace(/-modifie$/,''));
   if(name)savePdf(name);
 }
 
@@ -3944,7 +3952,7 @@ async function savePdf(name,over){
   catch(e){console.error(e);busy(false);toast('Impossible de générer le PDF : '+(e&&e.message||'erreur inconnue'),5000);return}
   busy(false);
   const blob=new Blob([bytes],{type:'application/pdf'});
-  const base=name||S.saveName||(S.name.replace(/[\\/:*?"<>|]+/g,'-').replace(/-modifie$/,'')+'-modifie');
+  const base=name||S.saveName||(S.name.replace(/[\\/:*?"<>|]+/g,'-').replace(/-modifie$/,''));
   /* a plain "Enregistrer" (no explicit new name) writes straight back into the file the document was
      opened from or last saved to - no dialog, no new name asked. "Enregistrer sous" is what picks one.
      Desktop app, most direct route: the backend already knows this file's real path (opened via the

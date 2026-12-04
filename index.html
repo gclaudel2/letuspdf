@@ -75,7 +75,8 @@ button,input,select{font:inherit;color:inherit}
 .th canvas{display:block;max-width:100%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .th .box{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .th .acts{position:absolute;top:8px;right:8px;display:none;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:2px;box-shadow:var(--shadow)}
-.th:hover .acts,.th.sel .acts{display:flex}
+.th:hover .acts{display:flex}
+@media (hover:none){.th.sel .acts{display:flex}}
 .th .acts button{width:24px;height:24px;border:0;background:transparent;border-radius:5px;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--fg)}
 .th .acts button:hover{background:var(--accent-soft)}
 .th .acts svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -234,7 +235,7 @@ html.allbar #viewer{padding-bottom:300px}
 #busy[hidden]{display:none!important}
 @media (min-width:701px){.mob-only{display:none}}
 @media (max-width:1500px){.hide-l{display:none}#bSaveAs,#bMerge{padding:0 8px}}
-@media (max-width:1100px){.hide-m{display:none}#tools .btn{padding:0 9px}}
+@media (max-width:1200px){.hide-m{display:none}}
 @media (max-width:1000px){#bSave .hide-s2{display:none}#bSave{padding:0 9px}}
 @media (max-width:700px){#search,#search2{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:55%;z-index:20;border-left:0;border-top:1px solid var(--line);box-shadow:var(--shadow)}#propbar .chip{display:none}#thumbs{display:none}.hide-s{display:none}#viewer,#viewer2{padding:10px 8px}#stage2{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -383,6 +384,11 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
 #modal7[hidden]{display:none!important}
 #modal7 .box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);max-height:100%;overflow:auto}
 #modal7 h2{margin:0;font-size:16px}
+@media (pointer:fine){
+  .btn{height:28px;padding:0 7px;gap:4px}.btn.icon{width:28px}
+  #tools .btn{padding:0 5px;gap:3px;font-size:13px}.btn svg{width:16px;height:16px}#tools{gap:2px 0}
+  #topbar{gap:2px}
+}
 .tool-sigpick .al{pointer-events:auto;cursor:crosshair;touch-action:none}
 .ll .sigfld{position:absolute;box-sizing:border-box;border:2px dashed #c0392b;background:rgba(255,236,180,.88);color:#7a2b00;font:600 12px Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;pointer-events:auto;padding:0 4px;overflow:hidden}
 .ll .sigfld:hover{background:rgba(255,222,140,.95)}
