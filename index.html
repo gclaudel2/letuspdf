@@ -390,6 +390,10 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
   #tools .btn{padding:0 5px;gap:3px;font-size:13px}.btn svg{width:16px;height:16px}#tools{gap:2px 0}
   #topbar{gap:2px}
 }
+@media (pointer:coarse){
+  #pgMenu{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:none!important;border-radius:14px}
+  #pgMenu .mi{min-height:46px;font-size:16px}
+}
 .tool-sigpick .al{pointer-events:auto;cursor:crosshair;touch-action:none}
 .ll .sigfld{position:absolute;box-sizing:border-box;border:2px dashed #c0392b;background:rgba(255,236,180,.88);color:#7a2b00;font:600 12px Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;pointer-events:auto;padding:0 4px;overflow:hidden}
 .ll .sigfld:hover{background:rgba(255,222,140,.95)}
