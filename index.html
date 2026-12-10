@@ -402,6 +402,14 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
 .ll .sigfld:hover{background:rgba(255,222,140,.95)}
 #sigBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;box-shadow:var(--shadow);font-size:13px;max-width:calc(100vw - 24px)}
 #sigBar[hidden]{display:none!important}
+#viewer.noscroll{overflow:hidden!important}.empty{overflow:hidden}
+.phone .empty{padding:0;place-items:stretch}
+.phone .drop{max-width:none;width:100%;height:100%;border:0;border-radius:0;background:var(--bg);padding:max(24px,env(safe-area-inset-top,0px)) 24px max(24px,env(safe-area-inset-bottom,0px));justify-content:center;gap:16px}
+.phone .drop h1{font-size:24px}
+.phone .drop ul,.phone #homeRecent{display:none}
+.phone .drop .btn{min-height:48px;width:100%;max-width:340px;justify-content:center;font-size:16px}
+.phone .drop .btn:not(.primary){border:1px solid var(--line);background:var(--panel)}
+.phone .photorow{width:100%;display:flex;justify-content:center}
 #homeRecent{margin:14px 0 4px;text-align:left}.hrt{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .hrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:8px;margin-bottom:6px;cursor:pointer;font:inherit;text-align:left}
 .hrow:hover,.hrow:focus-visible{border-color:var(--accent)}.hrow .hn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-weight:500}.hrow .hs{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -492,7 +500,7 @@ html.uibig .mi{font-size:calc(13px*var(--ui))}
             <h1>Lire et modifier un PDF</h1>
             <p><span class="only-d">Glissez un fichier ici ou choisissez-le sur votre appareil. Rien n'est envoyé : tout reste dans votre navigateur.</span><span class="only-p">Ouvrez un PDF de votre appareil. Rien n'est envoyé.</span></p>
             <button class="btn primary" id="bOpen2"><span data-i="open"></span>Choisir un PDF</button>
-            <div class="photorow"><button class="btn" id="bPhoto2"><span data-i="image"></span>Choisir une photo (OCR)</button><button class="btn only-c" id="bCam2"><span data-i="shot"></span>Prendre une photo (OCR)</button></div>
+            <div class="photorow"><button class="btn" id="bPhoto2"><span data-i="image"></span>Photo ou scan (OCR)</button></div>
             <ul><li>Modifier le texte existant d'un clic</li><li>Ajouter du texte, des images, des surlignages</li><li>Pivoter, déplacer, supprimer des pages</li></ul>
             <div id="homeRecent" hidden></div>
             <div class="hver" id="homeVer"></div>
