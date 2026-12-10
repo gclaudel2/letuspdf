@@ -409,6 +409,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
 .phone .drop ul,.phone #homeRecent{display:none}
 .phone .drop .btn{min-height:48px;width:100%;max-width:340px;justify-content:center;font-size:16px}
 .phone .drop .btn:not(.primary){border:1px solid var(--line);background:var(--panel)}
+html.phone .sgtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}html.phone .sgtabs .btn{border:1px solid var(--line);background:var(--panel);justify-content:center;min-height:44px;padding:0 6px}html.phone .sgtabs .btn.on{border-color:var(--accent);background:var(--accent-soft)}html.phone .sgtabs [data-sg=esig]{grid-column:1/-1}
 .phone .photorow{width:100%;display:flex;justify-content:center}
 #homeRecent{margin:14px 0 4px;text-align:left}.hrt{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .hrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:8px;margin-bottom:6px;cursor:pointer;font:inherit;text-align:left}
@@ -423,6 +424,7 @@ html.uibig .mi{font-size:calc(13px*var(--ui))}
 
 #attBar{position:fixed;left:14px;bottom:14px;z-index:29;display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px;box-shadow:var(--shadow);font-size:13px}
 #attBar[hidden]{display:none!important}
+html.phone #sigBar,html.phone #attBar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}html.phone #attBar{left:8px}
 #attBar span::before{content:"📎 "}
 #sigBar .sg-ok{color:#1b7a3d}#sigBar .sg-warn{color:#b26a00}#sigBar .sg-bad{color:#c0392b}
 .sgf{display:flex;flex-direction:column;gap:3px;font-size:13px}.sgf label{color:var(--muted)}
@@ -583,7 +585,7 @@ html.uibig .mi{font-size:calc(13px*var(--ui))}
   <nav id="mbar" aria-label="Outils">
     <button class="mt" data-mt="sel"><span data-i="cursor"></span>Lecture</button>
     <button class="mt" data-mt="edit"><span data-i="edit"></span>Modifier</button>
-    <button class="mt" data-mt="image"><span data-i="image"></span>Image</button>
+    <button class="mt" id="mSign"><span data-i="sign"></span>Signature</button>
     <button class="mt" data-mt="text"><span data-i="type"></span>Texte</button>
     <button class="mt" id="mMore"><span data-i="special"></span>Plus</button>
   </nav>
