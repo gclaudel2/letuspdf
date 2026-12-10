@@ -372,6 +372,7 @@ html.phone #modal5,html.phone #modal6{top:var(--vvt,0px)!important;bottom:auto!i
 #sgSaved{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#sgSaved .imfav{width:100%;box-sizing:border-box}
 .sgwrap{position:relative;display:inline-block}.sgsv{background:#fff;padding:4px;height:48px}.sgsv img{height:38px;width:auto;display:block}
 .sgdel{position:absolute;top:-8px;right:-8px;width:20px;height:20px;min-width:0;padding:0;border-radius:50%;font-size:14px;line-height:1}
+#stSaved{margin:10px 0 4px}.stsh{font-size:12px;color:var(--muted);margin-bottom:6px}#stSavedRow{display:flex;flex-wrap:wrap;gap:8px}.stchip{display:inline-flex;align-items:center;gap:2px}.stdel{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;border-radius:6px}.stdel:hover,.stdel:focus-visible{background:var(--hover,rgba(0,0,0,.08));color:var(--fg)}
 #stList{display:flex;flex-wrap:wrap;gap:8px}.stbtn{font-weight:700;border:2px solid;background:transparent}
 .fld{position:absolute;box-sizing:border-box;pointer-events:none;background:rgba(214,228,255,.93);border:1px solid #7a9be0;font-family:Helvetica,Arial,sans-serif;color:#000;padding:0 2px;margin:0;resize:none}
 .tool-sel .ll .fld,.tool-hand .ll .fld{pointer-events:auto}
@@ -401,6 +402,17 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
 .ll .sigfld:hover{background:rgba(255,222,140,.95)}
 #sigBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;box-shadow:var(--shadow);font-size:13px;max-width:calc(100vw - 24px)}
 #sigBar[hidden]{display:none!important}
+#homeRecent{margin:14px 0 4px;text-align:left}.hrt{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:8px;margin-bottom:6px;cursor:pointer;font:inherit;text-align:left}
+.hrow:hover,.hrow:focus-visible{border-color:var(--accent)}.hrow .hn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-weight:500}.hrow .hs{font-size:12px;color:var(--muted);white-space:nowrap}
+#bSave.dirty{position:relative}#bSave.dirty::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#ffb020;box-shadow:0 0 0 2px var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab:focus-visible{outline-offset:-2px}
+:root{--ui:1}
+html.uibig #mhead,html.uibig .bar,html.uibig #tools,html.uibig #tabs,html.uibig #propbar,html.uibig .box{zoom:var(--ui)}
+html.uibig .mi{font-size:calc(13px*var(--ui))}
+@media (forced-colors:active){#bSave.dirty::after{background:Highlight}}
+
 #attBar{position:fixed;left:14px;bottom:14px;z-index:29;display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px;box-shadow:var(--shadow);font-size:13px}
 #attBar[hidden]{display:none!important}
 #attBar span::before{content:"📎 "}
@@ -482,6 +494,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
             <button class="btn primary" id="bOpen2"><span data-i="open"></span>Choisir un PDF</button>
             <div class="photorow"><button class="btn" id="bPhoto2"><span data-i="image"></span>Choisir une photo (OCR)</button><button class="btn only-c" id="bCam2"><span data-i="shot"></span>Prendre une photo (OCR)</button></div>
             <ul><li>Modifier le texte existant d'un clic</li><li>Ajouter du texte, des images, des surlignages</li><li>Pivoter, déplacer, supprimer des pages</li></ul>
+            <div id="homeRecent" hidden></div>
             <div class="hver" id="homeVer"></div>
           </div>
         </div>
@@ -537,7 +550,7 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
   <button class="mi" role="menuitem" data-sp="email" title="Ouvre le client e-mail avec le PDF actif en pièce jointe">Envoyer par email</button>
   <button class="mi" role="menuitem" data-sp="extimg" title="Extrait toutes les images du PDF et les range dans un fichier zip">Extraire les images (zip)</button>
 </div>
-<div id="setMenu" hidden role="dialog" aria-label="Réglages"><div class="smh">Réglages</div><div class="srow"><label for="themeSel">Thème</label><select class="inp" id="themeSel" aria-label="Thème"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div><div class="srow"><label for="ocrSel">Moteur OCR</label><select class="inp" id="ocrSel" aria-label="Moteur OCR"></select></div><div class="srow"><button class="btn" id="setAbout" style="width:100%">À propos · Let Us PDF</button></div></div>
+<div id="setMenu" hidden role="dialog" aria-label="Réglages"><div class="smh">Réglages</div><div class="srow"><label for="themeSel">Thème</label><select class="inp" id="themeSel" aria-label="Thème"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div><div class="srow"><label for="ocrSel">Moteur OCR</label><select class="inp" id="ocrSel" aria-label="Moteur OCR"></select></div><div class="srow"><label for="sizeSel">Taille de l'interface</label><select class="inp" id="sizeSel" aria-label="Taille de l'interface"><option value="1">Normale</option><option value="1.15">Grande</option><option value="1.3">Très grande</option></select></div><div class="srow"><button class="btn" id="setKeys" style="width:100%">Raccourcis clavier (F1)</button></div><div class="srow"><button class="btn" id="setAbout" style="width:100%">À propos · Let Us PDF</button></div></div>
 <div id="imgMenu" hidden role="dialog" aria-label="Images"></div>
 <div id="allBar" hidden role="group" aria-label="Image sur chaque page">
   <span class="abt">Placez l'image, puis appliquez-la aux autres pages.</span>
@@ -608,7 +621,9 @@ html:not(.cn-on) [data-sp="cn"]{display:none!important}
 <div id="modal6" hidden><div class="box" style="width:min(480px,100%)">
   <h2>Tampon</h2>
   <div id="stList"></div>
+  <div id="stSaved" hidden></div>
   <label class="sw"><input type="checkbox" id="stDate">Ajouter la date du jour</label>
+  <label class="sw"><input type="checkbox" id="stSave">Garder ce tampon dans ma bibliothèque</label>
   <div class="sgrow"><input class="inp" id="stText" placeholder="Texte personnalisé" style="flex:1;min-width:0"><input type="color" id="stColor" value="#c62828" aria-label="Couleur"><button class="btn" id="stCustom">Ajouter</button></div>
   <div style="display:flex;justify-content:flex-end"><button class="btn" id="stNo">Fermer</button></div>
 </div></div>
