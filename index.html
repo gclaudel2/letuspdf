@@ -179,6 +179,7 @@ button,input,select{font:inherit;color:inherit}
 #bAtt .cnt{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:600}
 #bAtt[hidden]{display:none!important}
 .brand{cursor:pointer;border-radius:6px;padding:2px 6px 2px 2px;margin-left:-2px}.brand:hover{background:var(--accent-soft)}
+html.nodoc #thumbs{display:none!important}
 .tab.dragging{opacity:.55;cursor:grabbing}body.tabdrag,body.tabdrag *{cursor:grabbing!important;user-select:none!important}.tab.dropL{box-shadow:inset 2px 0 0 var(--accent)}.tab.dropR{box-shadow:inset -2px 0 0 var(--accent)}
 .tab{display:flex;align-items:center;gap:6px;flex:0 1 190px;min-width:96px;height:28px;padding:0 4px 0 10px;border:1px solid transparent;border-bottom:0;border-radius:2px 2px 0 0;color:var(--muted);cursor:pointer;font-size:12.5px;user-select:none}
 .tab:hover{background:var(--accent-soft)}
@@ -503,11 +504,10 @@ html.phone #sigBar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
         <div id="pages"></div>
         <div class="empty" id="empty">
           <div class="drop" id="drop">
-            <h1>Lire et modifier un PDF</h1>
-            <p><span class="only-d">Glissez un fichier ici ou choisissez-le sur votre appareil. Rien n'est envoyé : tout reste dans votre navigateur.</span><span class="only-p">Ouvrez un PDF de votre appareil. Rien n'est envoyé.</span></p>
+            <h1>LetUsPDF</h1>
+            <p>Lecteur et éditeur local de PDF</p>
             <button class="btn primary" id="bOpen2"><span data-i="open"></span>Choisir un PDF</button>
             <div class="photorow"><button class="btn" id="bPhoto2"><span data-i="image"></span>Photo ou scan (OCR)</button></div>
-            <ul><li>Modifier le texte existant d'un clic</li><li>Ajouter du texte, des images, des surlignages</li><li>Pivoter, déplacer, supprimer des pages</li></ul>
             <div id="homeRecent" hidden></div>
             <div class="hver" id="homeVer"></div>
           </div>
@@ -573,8 +573,8 @@ html.phone #sigBar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   <button class="btn" data-ab="close" aria-label="Fermer">Fermer</button>
 </div>
 <div id="openMenu" hidden role="menu">
-  <button class="mi" role="menuitem" data-om="photo"><span data-i="image"></span>Photo → texte (OCR)…</button>
   <button class="mi" role="menuitem" data-om="browse"><span data-i="open"></span>Parcourir…</button>
+  <button class="mi" role="menuitem" data-om="photo"><span data-i="image"></span>Photo → texte (OCR)…</button>
   <div class="mi-sep"></div>
   <div id="omRecent"></div>
 </div>
