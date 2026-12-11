@@ -176,16 +176,18 @@ button,input,select{font:inherit;color:inherit}
 .tabs{display:flex;align-items:flex-end;gap:2px;padding:4px 10px 0;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs[hidden]{display:none!important}
-.tab.dragging{opacity:.4}.tab.dropL{box-shadow:inset 2px 0 0 var(--accent)}.tab.dropR{box-shadow:inset -2px 0 0 var(--accent)}
-.tab{display:flex;align-items:center;gap:6px;flex:0 1 190px;min-width:96px;height:28px;padding:0 4px 0 10px;border:1px solid transparent;border-bottom:0;border-radius:7px 7px 0 0;color:var(--muted);cursor:pointer;font-size:12.5px;user-select:none}
+#bAtt .cnt{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:600}
+#bAtt[hidden]{display:none!important}
+.tab.dragging{opacity:.55;cursor:grabbing}body.tabdrag,body.tabdrag *{cursor:grabbing!important;user-select:none!important}.tab.dropL{box-shadow:inset 2px 0 0 var(--accent)}.tab.dropR{box-shadow:inset -2px 0 0 var(--accent)}
+.tab{display:flex;align-items:center;gap:6px;flex:0 1 190px;min-width:96px;height:28px;padding:0 4px 0 10px;border:1px solid transparent;border-bottom:0;border-radius:2px 2px 0 0;color:var(--muted);cursor:pointer;font-size:12.5px;user-select:none}
 .tab:hover{background:var(--accent-soft)}
 .tab.on{background:var(--bg);color:var(--fg);border-color:var(--line);box-shadow:inset 0 2px 0 var(--accent);margin-bottom:-1px;height:29px}
 .tab .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab .d{flex:none;width:7px;height:7px;border-radius:50%;background:var(--edit)}
-.tab .x{flex:none;width:20px;height:20px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:inherit;cursor:pointer;padding:0;opacity:.7}
+.tab .x{flex:none;width:20px;height:20px;display:grid;place-items:center;border:0;border-radius:2px;background:transparent;color:inherit;cursor:pointer;padding:0;opacity:.7}
 .tab .x:hover{background:var(--line);opacity:1}
 .tab .x svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tabs .plus{flex:none;width:26px;height:26px;margin:0 0 1px 2px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0}
+.tabs .plus{flex:none;width:26px;height:26px;margin:0 0 1px 2px;display:grid;place-items:center;border:0;border-radius:2px;background:transparent;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0}
 .tabs .plus:hover{background:var(--accent-soft);color:var(--fg)}
 #spMenu,#openMenu,#pgMenu{position:fixed;z-index:40;min-width:170px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:4px}
 #spMenu[hidden],#openMenu[hidden],#pgMenu[hidden]{display:none!important}
@@ -425,10 +427,7 @@ html.uibig #mhead,html.uibig .bar,html.uibig #tools,html.uibig #tabs,html.uibig 
 html.uibig .mi{font-size:calc(13px*var(--ui))}
 @media (forced-colors:active){#bSave.dirty::after{background:Highlight}}
 
-#attBar{position:fixed;left:14px;bottom:14px;z-index:29;display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px;box-shadow:var(--shadow);font-size:13px}
-#attBar[hidden]{display:none!important}
-html.phone #sigBar,html.phone #attBar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}html.phone #attBar{left:8px}
-#attBar span::before{content:"📎 "}
+html.phone #sigBar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 #sigBar .sg-ok{color:#1b7a3d}#sigBar .sg-warn{color:#b26a00}#sigBar .sg-bad{color:#c0392b}
 .sgf{display:flex;flex-direction:column;gap:3px;font-size:13px}.sgf label{color:var(--muted)}
 .sgl{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px}
@@ -464,6 +463,7 @@ html.phone #sigBar,html.phone #attBar{bottom:calc(74px + env(safe-area-inset-bot
     <button class="btn icon" id="bZin" title="Zoom avant (Ctrl++)" data-i="plus"></button>
     <button class="btn" id="bFitP" hidden>Page</button>
     <div class="sep"></div>
+    <button class="btn" id="bAtt" hidden><span data-i="clip"></span><span class="cnt"></span></button>
     <button class="btn icon" id="bSearch" title="Rechercher (Ctrl+F)" data-i="search"></button>
     <button class="btn icon mob-only" id="bRotL" title="Pivoter les pages sélectionnées à gauche" data-i="rotl"></button>
     <button class="btn icon mob-only" id="bRotR" title="Pivoter les pages sélectionnées à droite" data-i="rotr"></button>
@@ -647,7 +647,6 @@ html.phone #sigBar,html.phone #attBar{bottom:calc(74px + env(safe-area-inset-bot
   <div id="dsBtns" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"></div>
 </div></div>
 <div id="sigBar" hidden role="status"></div>
-<div id="attBar" hidden role="status"><span></span><button class="btn">Afficher</button></div>
 <div id="modal4" hidden><div class="box" style="width:min(460px,100%)">
   <h2>Polices</h2>
   <p style="margin:0;color:var(--muted)">Le PDF modifié ne peut incorporer que des polices dont le navigateur a le fichier. Ajoutez celles du document pour retrouver exactement le même rendu : les fichiers .ttf ou .otf se trouvent dans le dossier des polices de votre ordinateur. Sinon, la police standard la plus proche est utilisée.</p>
@@ -664,8 +663,8 @@ html.phone #sigBar,html.phone #attBar{bottom:calc(74px + env(safe-area-inset-bot
 <input type="file" id="fFav" accept="image/*" multiple hidden>
 <input type="file" id="fFont" accept=".ttf,.otf,font/ttf,font/otf" multiple hidden>
 
-<script src="lib/pdf-lib.min.js"></script>
-<script src="lib/pdfsign.js"></script>
+<script defer src="lib/pdf-lib.min.js"></script>
+<script defer src="lib/pdfsign.js"></script>
 <script>window.__PWA__=true</script>
 <script type="module">
 import * as pdfjs from './lib/pdf.min.mjs';
